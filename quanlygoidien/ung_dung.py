@@ -27,14 +27,19 @@ def tao_app(argv: list[str] | None = None) -> QApplication:
 
 def chay(argv: list[str] | None = None) -> int:
     ts = argparse.ArgumentParser(prog="python -m quanlygoidien", description=TEN_DAY_DU + " (offline)")
-    tham_so, con_lai = ts.parse_known_args(argv)  # noqa: F841 – chỗ cho tham số --du-lieu-mau ở bước 2
+    ts.add_argument("--du-lieu-mau", action="store_true", help="nạp dữ liệu mẫu (tên, số giả) nếu CSDL đang trống")
+    ts.add_argument("--bo-man-chao", action="store_true", help="vào thẳng Tổng quan")
+    tham_so, con_lai = ts.parse_known_args(argv)
 
     app = tao_app([sys.argv[0], *con_lai])
     from quanlygoidien.du_lieu.kho import Kho
     from quanlygoidien.giao_dien.cua_so_chinh import CuaSoChinh
 
     kho = Kho(duong_dan_csdl())
-    cua_so = CuaSoChinh(kho)
+    if tham_so.du_lieu_mau:
+        from quanlygoidien.du_lieu import du_lieu_mau
+        du_lieu_mau.nap(kho)
+    cua_so = CuaSoChinh(kho, man_chao=not tham_so.bo_man_chao)
     cua_so.showMaximized()
     if os.environ.get("QLGD_TU_THOAT_SAU_MS"):  # chạy thử bản đóng gói: mở xong tự đóng
         from PySide6.QtCore import QTimer

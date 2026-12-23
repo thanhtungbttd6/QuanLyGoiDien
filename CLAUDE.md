@@ -30,7 +30,7 @@ báo, xem tin); ghi từng **cuộc gọi** với đồng hồ đếm ngược /
 ```bash
 python -m venv .venv && source .venv/bin/activate      # Windows: .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-python -m quanlygoidien                                # chạy
+python -m quanlygoidien                                # chạy (--du-lieu-mau: nạp tên giả; --bo-man-chao)
 python -m pytest -q                                    # kiểm thử (giao diện chạy offscreen)
 python -m quanlygoidien.cong_cu.chup_giao_dien         # chụp mọi màn hình vào anh-giao-dien/
 ```
@@ -44,17 +44,22 @@ Dữ liệu ở `du-lieu/so-goi-dien.db` tại gốc dự án; biến `QLGD_THU_
 
 | Thư mục / file | Vai trò | Phụ thuộc |
 |---|---|---|
-| `quanlygoidien/nghiep_vu` | `danh_muc.py` (mã ↔ nhãn), `thoi_gian.py` (thời lượng, tuần, tháng), `so_dien_thoai.py`, `bao_mat.py`. **Thuần Python, không I/O, không Qt.** | – |
-| `quanlygoidien/du_lieu` | `csdl.py` lược đồ + nâng cấp; `kho.py` lớp `Kho` – **mọi câu SQL** | nghiep_vu |
+| `quanlygoidien/nghiep_vu` | `danh_muc.py` (mã ↔ nhãn), `thoi_gian.py`, `so_dien_thoai.py`, `bao_mat.py`, `van_ban.py` (`khoa_so_khop`, viết hoa họ tên), `don_vi.py` / `quan_nhan.py` (quy tắc, ValueError lời cho cán bộ), `thong_ke.py` (`danh_gia_goi`, ngưỡng), `nhap_lieu.py` (đọc Excel thông minh). **Thuần Python, không I/O, không Qt.** | – |
+| `quanlygoidien/du_lieu` | `csdl.py` lược đồ + nâng cấp; `Kho` (`kho.py`) = `KhoCoSo` + `KhoDonVi` + `KhoQuanNhan` – **mọi câu SQL**; `excel.py` (đọc .xlsx, tạo biểu mẫu); `du_lieu_mau.py` (tên giả) | nghiep_vu |
 | `quanlygoidien/bao_cao` | *(bước 5)* mẫu báo cáo → Excel / Word, lấy từ CheDoNgayTuan | du_lieu, nghiep_vu |
-| `quanlygoidien/giao_dien` | `chu_de.py` (màu, phông, QSS), `bieu_tuong.py` (Lucide tô màu), `thanh_phan.py`, `cua_so_chinh.py` (`PHAN_HE`), `man_hinh/*` | tất cả |
+| `quanlygoidien/giao_dien` | `chu_de.py` (màu, phông, QSS), `bieu_tuong.py` (Lucide tô màu), `thanh_phan.py`, `hop_thoai.py` (`HopThoai`, `hoi_xac_nhan`, `bao_loi`), `hieu_ung.py` (`thong_bao`, `hien_dan`, `dem_so`), `am_thanh.py` (`phat`), `cua_so_chinh.py` (màn chào + `PHAN_HE`), `man_hinh/*` | tất cả |
 | `quanlygoidien/cong_cu` | Công cụ phát triển chạy bằng `python -m` | tất cả |
 | `quanlygoidien/cau_hinh.py`, `ung_dung.py` | Đường dẫn dữ liệu / tài nguyên (hỗ trợ PyInstaller); khởi động app | |
 
 Chiều phụ thuộc một hướng: `giao_dien → bao_cao → du_lieu → nghiep_vu`. **Giao diện không viết SQL**, chỉ gọi `Kho`.
 
-Trạng thái phân hệ: Tổng quan có khung + số thật (`Kho.so_lieu_tong_quan`); 6 phân hệ còn lại là `ManHinhSapCo`
-trong `man_hinh/sap_co.py` (thay bằng màn thật ở bước tương ứng).
+Trạng thái phân hệ (bước 2 xong): màn chào, Tổng quan, Quân nhân (`quan_nhan.py`, `hop_thoai_quan_nhan.py`,
+`nhap_excel.py`), Đơn vị (`don_vi.py`) đã làm; Buổi gọi, Lịch sử, Thống kê, Cài đặt còn là `ManHinhSapCo` trong
+`man_hinh/sap_co.py`.
+
+Sinh động: hỏi / báo bằng `hop_thoai.hoi_xac_nhan` / `bao_loi` (không dùng `QMessageBox`); kết quả bằng
+`hieu_ung.thong_bao(w, kieu, tieu_de, noi_dung)` (tự phát âm thanh); thao tác gọn trên dòng bảng dùng `NutBieuTuong`.
+Âm thanh chỉ phát trên Windows (`winsound`), `QLGD_TAT_AM_THANH=1` tắt khi kiểm thử.
 
 ## 5. Dữ liệu
 

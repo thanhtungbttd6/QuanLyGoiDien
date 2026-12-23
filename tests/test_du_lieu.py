@@ -22,16 +22,14 @@ def test_mo_lai_khong_mat_du_lieu(tmp_path):
     k.dong()
 
 
-def test_don_vi(kho):
-    c = kho.them_don_vi("Đại đội 1", "c1", "dai_doi")
-    kho.them_don_vi("Trung đội 1", "b1", "trung_doi", c, 1)
-    ds = kho.danh_sach_don_vi()
-    assert [d["ky_hieu"] for d in ds] == ["c1", "b1"]
+def test_dai_doi_goc_tu_tao(kho):
+    ds = kho.cay_don_vi()
+    assert [(d["ky_hieu"], d["cap"]) for d in ds] == [("c1", "dai_doi")]
 
 
 def test_so_lieu_tong_quan(kho):
     kn = kho._kn
-    c = kho.them_don_vi("Đại đội 1", "c1", "dai_doi")
+    c = kho.dai_doi()["id"]
     a = kn.execute("INSERT INTO quan_nhan(ho_ten, don_vi_id) VALUES ('Chiến sĩ A', ?)", (c,)).lastrowid
     kn.execute("INSERT INTO quan_nhan(ho_ten, don_vi_id) VALUES ('Chiến sĩ B', ?)", (c,))
     nt = kn.execute("INSERT INTO nguoi_than(quan_nhan_id, quan_he, so_dien_thoai) VALUES (?, 'me', '0912345678')",

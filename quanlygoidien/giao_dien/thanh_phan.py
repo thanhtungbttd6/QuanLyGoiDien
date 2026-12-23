@@ -241,3 +241,28 @@ def tao_bang(tieu_de_cot: list[str], cot_gian: int | None = None) -> QTableWidge
     else:
         tieu_de.setSectionResizeMode(cot_gian, QHeaderView.ResizeMode.Stretch)
     return bang
+
+
+class NutBieuTuong(QPushButton):
+    """Nút chỉ có biểu tượng (sửa, xoá…): xám khi thường, rê chuột đổi màu biểu tượng và nền nhạt.
+    ``xoa=True``: rê chuột chuyển đỏ."""
+
+    def __init__(self, ten_bieu_tuong: str, goi_y: str, xoa: bool = False, co: int = 32,
+                 parent: QWidget | None = None):
+        super().__init__(parent)
+        self.setProperty("kieu", "bieu_tuong_xoa" if xoa else "bieu_tuong")
+        self.setToolTip(goi_y)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setFixedSize(co, co)
+        self._thuong = bieu_tuong.icon(ten_bieu_tuong, M.CHU_MO, 17)
+        self._re = bieu_tuong.icon(ten_bieu_tuong, M.DO if xoa else M.CAM_DAM, 17)
+        self.setIcon(self._thuong)
+        self.setIconSize(QSize(17, 17))
+
+    def enterEvent(self, e):  # noqa: N802
+        self.setIcon(self._re)
+        super().enterEvent(e)
+
+    def leaveEvent(self, e):  # noqa: N802
+        self.setIcon(self._thuong)
+        super().leaveEvent(e)

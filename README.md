@@ -5,12 +5,15 @@
 ghi từng cuộc gọi với **đồng hồ đếm ngược / bấm giờ**, rồi **thống kê** ai chưa được gọi, ai gọi ít, gọi nhiều,
 gọi cho ai, tổng thời gian gọi theo ngày, tuần, tháng.
 
-> Phiên bản **0.1.0 – bước 1: nền tảng**. Có khung giao diện, lược đồ dữ liệu, tài liệu; các phân hệ làm dần
-> theo [kế hoạch](docs/03-ke-hoach.md).
+> Phiên bản **0.2.0 – bước 2: đơn vị & quân nhân**. Có màn chào, cây đơn vị, hồ sơ quân nhân và danh bạ người
+> thân, nhập Excel thông minh, hộp thoại, thông báo, hiệu ứng và âm thanh. Các phân hệ còn lại làm dần theo
+> [kế hoạch](docs/03-ke-hoach.md).
 
-![Tổng quan](docs/anh/01-tong-quan.png)
+![Màn chào](docs/anh/00-chao.png)
 
-![Thành phần giao diện: nút, ô tích cam nhạt, chip, bảng](docs/anh/02-thanh-phan.png)
+![Danh sách quân nhân: dưới họ tên là nhắc thời gian gọi bình quân](docs/anh/03-quan-nhan.png)
+
+![Nhập Excel: xem trước, đánh dấu dòng lỗi trước khi nhập](docs/anh/04-nhap-excel.png)
 
 ## Chức năng (theo kế hoạch)
 
@@ -19,8 +22,8 @@ gọi cho ai, tổng thời gian gọi theo ngày, tuần, tháng.
 | Tổng quan | Số liệu tuần hiện tại: quân số, số cuộc gọi, thời gian gọi, số người chưa được gọi; buổi gọi gần đây; cần chú ý | 1 (khung) → 4 |
 | Buổi gọi | Tạo buổi gọi, danh sách dự kiến, ghi cuộc gọi với đồng hồ đếm ngược / bấm giờ | 3 |
 | Lịch sử cuộc gọi | Tra cứu theo ngày, đơn vị, chiến sĩ, người nghe | 4 |
-| Quân nhân | Hồ sơ chiến sĩ, danh bạ người thân, nhập từ Excel | 2 |
-| Đơn vị | Đại đội, trung đội, tiểu đội, bộ phận | 2 |
+| Quân nhân | Hồ sơ chiến sĩ, danh bạ người thân, nhập từ Excel (tự nhận cột, xem trước, báo dòng lỗi) | 2 ✅ |
+| Đơn vị | Đại đội, trung đội, tiểu đội, bộ phận (không cần tài khoản cho trung đội) | 2 ✅ |
 | Thống kê | Chưa gọi, gọi ít / nhiều, gọi cho ai nhiều, thời gian gọi theo ngày / tuần / tháng | 4 |
 | Cài đặt | Tên đơn vị, ngưỡng thống kê, sao lưu, báo cáo Excel / Word, đăng nhập | 5 |
 
@@ -32,12 +35,15 @@ python -m venv .venv                          # 1. tạo môi trường ảo (m�
 python -m pip install -r requirements.txt     # 3. cài thư viện
 
 python -m quanlygoidien                       # chạy phần mềm
+python -m quanlygoidien --du-lieu-mau         # nạp ~100 chiến sĩ tên giả để dùng thử (chỉ khi sổ còn trống)
 python -m pytest -q                           # chạy kiểm thử
 python -m quanlygoidien.cong_cu.chup_giao_dien  # chụp ảnh mọi màn hình vào anh-giao-dien/
 ```
 
 Nếu PowerShell chặn `Activate.ps1`: chạy `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` một lần.
 Trên Linux / macOS: `source .venv/bin/activate`.
+
+Âm thanh chỉ phát trên Windows; tắt / bật bằng nút loa ở góc dưới thanh bên.
 
 Dữ liệu lưu ở thư mục `du-lieu/` tại gốc dự án (không đưa lên git). Đặt biến `QLGD_THU_MUC_DU_LIEU` để dùng thư mục khác.
 
@@ -46,11 +52,11 @@ Dữ liệu lưu ở thư mục `du-lieu/` tại gốc dự án (không đưa l�
 ```
 QuanLyGoiDien/
 ├── quanlygoidien/          mã nguồn (gói Python)
-│   ├── nghiep_vu/          danh mục, thời gian, số điện thoại, mật khẩu (thuần Python)
+│   ├── nghiep_vu/          danh mục, thời gian, số điện thoại, quy tắc đơn vị / quân nhân, đọc Excel (thuần Python)
 │   ├── du_lieu/            CSDL SQLite, kho truy vấn
 │   ├── giao_dien/          giao diện PySide6: chủ đề, biểu tượng, thành phần, màn hình
 │   ├── cong_cu/            công cụ phát triển
-│   └── tai_nguyen/         phông chữ, biểu tượng nhúng
+│   └── tai_nguyen/         phông chữ, biểu tượng, âm thanh nhúng
 ├── tests/                  kiểm thử pytest
 ├── docs/                   phân tích yêu cầu, kiến trúc, kế hoạch, ảnh giao diện
 └── requirements.txt

@@ -116,6 +116,14 @@ QPushButton[kieu="phu"] {{ background: {M.XANH_NHAT}; color: {M.XANH_DAM}; borde
 QPushButton[kieu="phu"]:hover {{ background: {M.XANH_VUA}; color: {M.XANH_DAM}; }}
 QPushButton[kieu="nhe"] {{ background: transparent; border: 1px solid transparent; color: {M.CHU_PHU}; }}
 QPushButton[kieu="nhe"]:hover {{ background: {M.CAM_NHAT_2}; color: {M.CAM_DAM}; }}
+QPushButton[kieu="nguy_hiem"] {{ background: {M.DO}; color: white; border: 1px solid {M.DO}; }}
+QPushButton[kieu="nguy_hiem"]:hover {{ background: #A93B30; border-color: #A93B30; color: white; }}
+/* nút chỉ có biểu tượng (sửa, xoá, đóng): nền trong, rê chuột nền cam rất nhạt; kiểu xoá rê chuột nền đỏ nhạt */
+QPushButton[kieu="bieu_tuong"], QPushButton[kieu="bieu_tuong_xoa"] {{
+    background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 0;
+}}
+QPushButton[kieu="bieu_tuong"]:hover {{ background: {M.CAM_NHAT_2}; border-color: {M.CAM_VIEN}; }}
+QPushButton[kieu="bieu_tuong_xoa"]:hover {{ background: {M.DO_NHAT}; border-color: #EFC2BC; }}
 
 /* ---------- ô nhập ---------- */
 QLineEdit, QDateEdit, QTimeEdit, QSpinBox, QComboBox, QPlainTextEdit, QTextEdit {{

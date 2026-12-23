@@ -31,30 +31,6 @@ class ManHinhLichSu(ManHinhSapCo):
     ]
 
 
-class ManHinhQuanNhan(ManHinhSapCo):
-    TIEU_DE = "Quân nhân"
-    MO_TA = "Hồ sơ chiến sĩ và danh bạ số điện thoại người thân."
-    BUOC = 2
-    BIEU_TUONG = "users"
-    CHUC_NANG = [
-        "Danh sách quân nhân theo đơn vị, tìm kiếm, thêm / sửa / chuyển đơn vị.",
-        "Nhập danh sách từ Excel theo biểu mẫu (như phần mềm thăm thân).",
-        "Danh bạ người thân: họ tên, quan hệ, số điện thoại, liên hệ chính.",
-    ]
-
-
-class ManHinhDonVi(ManHinhSapCo):
-    TIEU_DE = "Đơn vị"
-    MO_TA = "Tổ chức đại đội: trung đội, tiểu đội, bộ phận."
-    BUOC = 2
-    BIEU_TUONG = "network"
-    CHUC_NANG = [
-        "Đặt tên đại đội; thêm, đổi tên, sắp xếp trung đội, tiểu đội, bộ phận.",
-        "Tiểu đội hoả lực trực thuộc đại đội.",
-        "Quân số từng đơn vị.",
-    ]
-
-
 class ManHinhThongKe(ManHinhSapCo):
     TIEU_DE = "Thống kê"
     MO_TA = "Số liệu gọi điện theo ngày, tuần, tháng."

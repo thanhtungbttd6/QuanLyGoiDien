@@ -4,9 +4,13 @@ from __future__ import annotations
 
 from datetime import date
 
-from PySide6.QtWidgets import QGridLayout, QHBoxLayout
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QFont
+from PySide6.QtWidgets import QFrame, QGridLayout, QHBoxLayout, QLabel, QVBoxLayout
 
 from quanlygoidien.du_lieu.kho import Kho
+from quanlygoidien.giao_dien import bieu_tuong, hieu_ung
+from quanlygoidien.giao_dien.chu_de import M, phong
 from quanlygoidien.giao_dien.man_hinh.co_so import ManHinh
 from quanlygoidien.giao_dien.thanh_phan import The, TheChiSo, TrangThaiTrong, nut
 from quanlygoidien.nghiep_vu.thoi_gian import dinh_dang_ngay, dinh_dang_thoi_luong_chu, tuan_chua
@@ -33,16 +37,16 @@ class ManHinhTongQuan(ManHinh):
         hang = QHBoxLayout()
         hang.setSpacing(16)
         the_buoi = The("Buổi gọi gần đây")
-        the_buoi.noi_dung.addWidget(TrangThaiTrong(
-            "calendar-days", "Chưa có buổi gọi nào",
-            "Mỗi tối giờ đọc báo, xem tin, tạo một buổi gọi để ghi lại các cuộc gọi của chiến sĩ.",
-        ))
+        self.ds_buoi = QVBoxLayout()
+        self.ds_buoi.setSpacing(4)
+        the_buoi.noi_dung.addLayout(self.ds_buoi)
+        the_buoi.noi_dung.addStretch(1)
         hang.addWidget(the_buoi, 3)
         the_chu_y = The("Cần chú ý")
-        the_chu_y.noi_dung.addWidget(TrangThaiTrong(
-            "bell", "Chưa có gì cần chú ý",
-            "Danh sách chiến sĩ lâu ngày chưa được gọi sẽ hiện ở đây.",
-        ))
+        self.ds_chu_y = QVBoxLayout()
+        self.ds_chu_y.setSpacing(4)
+        the_chu_y.noi_dung.addLayout(self.ds_chu_y)
+        the_chu_y.noi_dung.addStretch(1)
         hang.addWidget(the_chu_y, 2)
         self.than.addLayout(hang)
         self.than.addStretch(1)
@@ -60,3 +64,83 @@ class ManHinhTongQuan(ManHinh):
         self.the_cuoc_goi.dat(so["cuoc_goi_tuan"], f"trong {so['buoi_goi_tuan']} buổi gọi")
         self.the_thoi_gian.dat(dinh_dang_thoi_luong_chu(so["thoi_luong_tuan"]), "tổng thời lượng các cuộc gọi")
         self.the_chua_goi.dat(so["chua_goi_tuan"], f"{so['da_goi_tuan']} chiến sĩ đã gọi")
+        for the, khoa in ((self.the_quan_so, "quan_so"), (self.the_cuoc_goi, "cuoc_goi_tuan"),
+                          (self.the_chua_goi, "chua_goi_tuan")):
+            hieu_ung.dem_so(the.so, so[khoa])
+        hieu_ung.dem_so(self.the_thoi_gian.so, so["thoi_luong_tuan"] or 0, dinh_dang_thoi_luong_chu)
+        self._do_buoi_goi()
+        self._do_chu_y()
+
+    @staticmethod
+    def _xoa(bo_cuc: QVBoxLayout) -> None:
+        while bo_cuc.count():
+            w = bo_cuc.takeAt(0).widget()
+            if w:
+                w.deleteLater()
+
+    def _do_buoi_goi(self) -> None:
+        self._xoa(self.ds_buoi)
+        ds = self.kho.buoi_goi_gan_day(5)
+        if not ds:
+            self.ds_buoi.addWidget(TrangThaiTrong(
+                "calendar-days", "Chưa có buổi gọi nào",
+                "Mỗi tối giờ đọc báo, xem tin, tạo một buổi gọi để ghi lại các cuộc gọi của chiến sĩ."))
+            return
+        dong = [_DongDanhSach("calendar-days", "xanh", b["ten"],
+                              f"{dinh_dang_ngay(date.fromisoformat(b['ngay']))} · {b['gio_bat_dau']}"
+                              + (f" – {b['gio_ket_thuc']}" if b["gio_ket_thuc"] else ""),
+                              f"{b['so_nguoi']} người · {dinh_dang_thoi_luong_chu(b['tong_giay'])}")
+                for b in ds]
+        for d in dong:
+            self.ds_buoi.addWidget(d)
+        hieu_ung.hien_lan_luot(dong, 260, 50)
+
+    def _do_chu_y(self) -> None:
+        self._xoa(self.ds_chu_y)
+        ds = self.kho.can_chu_y(6)
+        if not ds:
+            self.ds_chu_y.addWidget(TrangThaiTrong(
+                "bell", "Chưa có gì cần chú ý", "Chiến sĩ lâu ngày chưa được gọi sẽ hiện ở đây."))
+            return
+        dong = [_DongDanhSach("triangle-alert" if q["danh_gia"].muc == "canh_bao" else "clock",
+                              "do" if q["danh_gia"].muc == "canh_bao" else "ho_phach",
+                              q["ho_ten"], q["ky_hieu_don_vi"], q["danh_gia"].chu.split(" · ")[0])
+                for q in ds]
+        for d in dong:
+            self.ds_chu_y.addWidget(d)
+        hieu_ung.hien_lan_luot(dong, 260, 50)
+
+
+class _DongDanhSach(QFrame):
+    """Dòng gọn: chip biểu tượng + tiêu đề / dòng phụ + chữ bên phải; rê chuột nền cam rất nhạt."""
+
+    _TONG = {"xanh": (M.XANH_NHAT, M.XANH_DAM), "ho_phach": (M.HO_PHACH_NHAT, M.HO_PHACH), "do": (M.DO_NHAT, M.DO)}
+
+    def __init__(self, ten_bt: str, tong: str, tieu_de: str, phu: str, phai: str):
+        super().__init__()
+        self.setObjectName("dongDs")
+        self.setStyleSheet(f"QFrame#dongDs {{ border-radius: 8px; }} QFrame#dongDs:hover {{ background: {M.CAM_NHAT_2}; }}")
+        nen, mau = self._TONG[tong]
+        h = QHBoxLayout(self)
+        h.setContentsMargins(8, 6, 10, 6)
+        h.setSpacing(12)
+        chip = QLabel()
+        chip.setFixedSize(32, 32)
+        chip.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        chip.setPixmap(bieu_tuong.anh(ten_bt, mau, 16))
+        chip.setStyleSheet(f"background: {nen}; border-radius: 9px;")
+        h.addWidget(chip)
+        cot = QVBoxLayout()
+        cot.setSpacing(0)
+        t = QLabel(tieu_de)
+        t.setFont(phong(14, QFont.Weight.DemiBold))
+        cot.addWidget(t)
+        p = QLabel(phu)
+        p.setFont(phong(12))
+        p.setStyleSheet(f"color: {M.CHU_PHU};")
+        cot.addWidget(p)
+        h.addLayout(cot, 1)
+        r = QLabel(phai)
+        r.setFont(phong(12.5, QFont.Weight.DemiBold))
+        r.setStyleSheet(f"color: {mau};")
+        h.addWidget(r)

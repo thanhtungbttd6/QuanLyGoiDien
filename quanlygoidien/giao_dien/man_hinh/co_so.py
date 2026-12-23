@@ -77,3 +77,19 @@ class ManHinhSapCo(ManHinh):
         the.noi_dung.addSpacing(16)
         self.than.addWidget(the)
         self.than.addStretch(1)
+
+
+def do_combo_don_vi(o, kho: Kho, dong_dau: str | None = None, chon: int | None = None) -> None:
+    """Đổ cây đơn vị vào ``QComboBox`` (thụt lề theo cấp, dữ liệu = id). ``dong_dau``: dòng đầu dữ liệu None."""
+    o.blockSignals(True)
+    o.clear()
+    if dong_dau:
+        o.addItem(dong_dau, None)
+    for d in kho.cay_don_vi():
+        nhan = d["ten"] if d["muc"] == 0 else f"{d['ten']}  ({d['ky_hieu_day_du']})"
+        o.addItem("      " * d["muc"] + nhan, d["id"])
+    if chon is not None:
+        i = o.findData(chon)
+        if i >= 0:
+            o.setCurrentIndex(i)
+    o.blockSignals(False)

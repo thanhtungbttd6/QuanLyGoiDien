@@ -1,19 +1,22 @@
-"""Cửa sổ chính: thanh điều hướng bên trái (xanh lá mạ nhạt) + vùng màn hình bên phải."""
+"""Cửa sổ chính: màn chào → (thanh điều hướng xanh lá mạ nhạt + vùng màn hình). Chuyển màn có hiện dần."""
 
 from __future__ import annotations
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
-    QButtonGroup, QFrame, QHBoxLayout, QLabel, QMainWindow, QStackedWidget, QVBoxLayout, QWidget,
+    QButtonGroup, QFrame, QHBoxLayout, QLabel, QMainWindow, QPushButton, QStackedWidget, QVBoxLayout, QWidget,
 )
 
 from quanlygoidien import __version__
 from quanlygoidien.cau_hinh import TEN_PHAN_MEM
 from quanlygoidien.du_lieu.kho import Kho
-from quanlygoidien.giao_dien import bieu_tuong
+from quanlygoidien.giao_dien import am_thanh, bieu_tuong, hieu_ung
 from quanlygoidien.giao_dien.chu_de import M, phong, phong_tieu_de
 from quanlygoidien.giao_dien.man_hinh import sap_co
+from quanlygoidien.giao_dien.man_hinh.chao import ManHinhChao
+from quanlygoidien.giao_dien.man_hinh.don_vi import ManHinhDonVi
+from quanlygoidien.giao_dien.man_hinh.quan_nhan import ManHinhQuanNhan
 from quanlygoidien.giao_dien.man_hinh.tong_quan import ManHinhTongQuan
 from quanlygoidien.giao_dien.thanh_phan import NutDieuHuong
 
@@ -22,32 +25,53 @@ PHAN_HE = [
     ("tong_quan", "Tổng quan", "layout-dashboard", ManHinhTongQuan),
     ("buoi_goi", "Buổi gọi", "phone-call", sap_co.ManHinhBuoiGoi),
     ("lich_su", "Lịch sử cuộc gọi", "history", sap_co.ManHinhLichSu),
-    ("quan_nhan", "Quân nhân", "users", sap_co.ManHinhQuanNhan),
-    ("don_vi", "Đơn vị", "network", sap_co.ManHinhDonVi),
+    ("quan_nhan", "Quân nhân", "users", ManHinhQuanNhan),
+    ("don_vi", "Đơn vị", "network", ManHinhDonVi),
     ("thong_ke", "Thống kê", "chart-column", sap_co.ManHinhThongKe),
     ("cai_dat", "Cài đặt", "settings", sap_co.ManHinhCaiDat),
 ]
 
 
 class CuaSoChinh(QMainWindow):
-    def __init__(self, kho: Kho):
+    def __init__(self, kho: Kho, man_chao: bool = True):
         super().__init__()
         self.kho = kho
+        am_thanh.dat_bat(kho.lay_thong_tin("am_thanh", "1") == "1")
         self.setWindowTitle(f"{TEN_PHAN_MEM} – {kho.ten_don_vi()}")
         self.setMinimumSize(1100, 680)
 
+        self.ngoai = QStackedWidget()
+        self.setCentralWidget(self.ngoai)
+        self.chao = ManHinhChao(kho.ten_don_vi(), kho.so_lieu_tong_quan()["quan_so"])
+        self.chao.bat_dau.connect(self.vao_phan_mem)
+        self.ngoai.addWidget(self.chao)
+
         goc = QWidget()
-        self.setCentralWidget(goc)
         hang = QHBoxLayout(goc)
         hang.setContentsMargins(0, 0, 0, 0)
         hang.setSpacing(0)
-
         self.ngan_xep = QStackedWidget()
         self.man_hinh: dict[str, QWidget] = {}
         self.nut: dict[str, NutDieuHuong] = {}
         hang.addWidget(self._thanh_ben())
         hang.addWidget(self.ngan_xep, 1)
-        self.mo("tong_quan")
+        self.ngoai.addWidget(goc)
+
+        self.man_hinh["don_vi"].xem_quan_nhan.connect(self._xem_quan_nhan_don_vi)
+        for ma in ("don_vi", "quan_nhan"):
+            self.man_hinh[ma].da_thay_doi.connect(self._cap_nhat_don_vi)
+        self.ma_dang_mo = ""
+        if man_chao:
+            self.ngoai.setCurrentWidget(self.chao)
+        else:
+            self.ngoai.setCurrentIndex(1)
+            self.mo("tong_quan", hieu_ung_mo=False)
+
+    def vao_phan_mem(self) -> None:
+        am_thanh.phat("chao")
+        self.ngoai.setCurrentIndex(1)
+        hieu_ung.hien_dan(self.ngoai.currentWidget(), 380)
+        self.mo("tong_quan", hieu_ung_mo=False)
 
     def _thanh_ben(self) -> QFrame:
         khung = QFrame()
@@ -65,6 +89,9 @@ class CuaSoChinh(QMainWindow):
         logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
         logo.setPixmap(bieu_tuong.anh("phone-call", "#FFFFFF", 20, net=2))
         logo.setStyleSheet(f"background: {M.CAM}; border-radius: 10px;")
+        logo.setCursor(Qt.CursorShape.PointingHandCursor)
+        logo.setToolTip("Về màn hình chào")
+        logo.mousePressEvent = lambda _e: self.ngoai.setCurrentWidget(self.chao)
         dau.addWidget(logo)
         chu = QVBoxLayout()
         chu.setSpacing(0)
@@ -93,14 +120,49 @@ class CuaSoChinh(QMainWindow):
             QShortcut(QKeySequence(f"Ctrl+{so}"), self, activated=lambda m=ma: self.mo(m))
         cot.addStretch(1)
 
-        chan = QLabel(f"Chạy offline trên máy này\nPhiên bản {__version__}")
-        chan.setFont(phong(11.5, QFont.Weight.Medium))
-        chan.setStyleSheet(f"color: {M.XANH}; padding-left: 6px;")
-        cot.addWidget(chan)
+        chan = QHBoxLayout()
+        chan.setSpacing(6)
+        nhan = QLabel(f"Chạy offline trên máy này\nPhiên bản {__version__}")
+        nhan.setFont(phong(11.5, QFont.Weight.Medium))
+        nhan.setStyleSheet(f"color: {M.XANH}; padding-left: 6px;")
+        chan.addWidget(nhan, 1)
+        self.nut_am = QPushButton()
+        self.nut_am.setProperty("kieu", "bieu_tuong")
+        self.nut_am.setFixedSize(34, 34)
+        self.nut_am.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.nut_am.clicked.connect(self._doi_am_thanh)
+        self._ve_nut_am()
+        chan.addWidget(self.nut_am)
+        cot.addLayout(chan)
         return khung
 
-    def mo(self, ma: str) -> None:
+    def _ve_nut_am(self) -> None:
+        bat = am_thanh.dang_bat()
+        self.nut_am.setIcon(bieu_tuong.icon("volume-2" if bat else "volume-x", M.XANH_DAM, 18))
+        self.nut_am.setToolTip("Tắt âm thanh" if bat else "Bật âm thanh")
+
+    def _doi_am_thanh(self) -> None:
+        bat = not am_thanh.dang_bat()
+        am_thanh.dat_bat(bat)
+        self.kho.dat_thong_tin("am_thanh", "1" if bat else "0")
+        self._ve_nut_am()
+        am_thanh.phat("thong_tin")
+
+    def mo(self, ma: str, hieu_ung_mo: bool = True) -> None:
         man = self.man_hinh[ma]
         self.nut[ma].setChecked(True)
-        self.ngan_xep.setCurrentWidget(man)
+        if self.ma_dang_mo != ma:
+            self.ngan_xep.setCurrentWidget(man)
+            if hieu_ung_mo:
+                hieu_ung.hien_dan(man, 220)
+        self.ma_dang_mo = ma
         man.lam_moi()
+
+    def _xem_quan_nhan_don_vi(self, don_vi_id: int) -> None:
+        self.man_hinh["quan_nhan"].loc_don_vi(don_vi_id)
+        self.mo("quan_nhan")
+
+    def _cap_nhat_don_vi(self) -> None:
+        ten = self.kho.ten_don_vi()
+        self.nhan_don_vi.setText(ten)
+        self.setWindowTitle(f"{TEN_PHAN_MEM} – {ten}")

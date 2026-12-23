@@ -1,70 +1,28 @@
-"""``Kho``: điểm truy cập dữ liệu duy nhất. Mọi câu SQL nằm ở đây, giao diện không viết SQL.
+"""``Kho``: điểm truy cập dữ liệu duy nhất. Mọi câu SQL nằm trong ``du_lieu/``, giao diện không viết SQL.
 
-Bước 1 (nền tảng) mới có các truy vấn cơ bản; các bước sau bổ sung theo ``docs/03-ke-hoach.md``.
+Ghép từ các phần: ``kho_co_so`` (kết nối, giao dịch, thông tin, nhật ký), ``kho_don_vi``, ``kho_quan_nhan``.
 """
 
 from __future__ import annotations
 
-import sqlite3
-from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
 
-from quanlygoidien.du_lieu import csdl
+from quanlygoidien.du_lieu.kho_don_vi import KhoDonVi
+from quanlygoidien.du_lieu.kho_quan_nhan import KhoQuanNhan
 from quanlygoidien.nghiep_vu.thoi_gian import tuan_chua
 
 
-class Kho:
+class Kho(KhoQuanNhan, KhoDonVi):
     def __init__(self, duong_dan: Path | str):
-        self.duong_dan = Path(duong_dan)
-        self._kn: sqlite3.Connection = csdl.mo(self.duong_dan)
+        super().__init__(duong_dan)
+        self.dai_doi()  # lần chạy đầu: tạo đại đội gốc
 
-    def dong(self) -> None:
-        self._kn.close()
+    def trong(self) -> bool:
+        """CSDL chưa có quân nhân và chưa có đơn vị con (dùng để quyết định nạp dữ liệu mẫu)."""
+        return not self._kn.execute(
+            "SELECT 1 FROM quan_nhan UNION ALL SELECT 1 FROM don_vi WHERE cha_id IS NOT NULL LIMIT 1").fetchone()
 
-    @contextmanager
-    def giao_dich(self):
-        """Gom nhiều lệnh ghi thành một giao dịch: lỗi giữa chừng thì không ghi gì."""
-        try:
-            yield self._kn
-            self._kn.commit()
-        except Exception:
-            self._kn.rollback()
-            raise
-
-    # ---------- thông tin chung ----------
-    def lay_thong_tin(self, khoa: str, mac_dinh: str = "") -> str:
-        dong = self._kn.execute("SELECT gia_tri FROM thong_tin WHERE khoa = ?", (khoa,)).fetchone()
-        return dong["gia_tri"] if dong else mac_dinh
-
-    def dat_thong_tin(self, khoa: str, gia_tri: str) -> None:
-        with self.giao_dich() as kn:
-            kn.execute(
-                "INSERT INTO thong_tin(khoa, gia_tri) VALUES (?, ?) "
-                "ON CONFLICT(khoa) DO UPDATE SET gia_tri = excluded.gia_tri",
-                (khoa, gia_tri),
-            )
-
-    def ten_don_vi(self) -> str:
-        """Tên đại đội hiển thị trên giao diện (đặt ở phân hệ Cài đặt)."""
-        return self.lay_thong_tin("ten_don_vi", "Chưa đặt tên đơn vị")
-
-    # ---------- đơn vị ----------
-    def them_don_vi(self, ten: str, ky_hieu: str, cap: str, cha_id: int | None = None, thu_tu: int = 0) -> int:
-        with self.giao_dich() as kn:
-            con_tro = kn.execute(
-                "INSERT INTO don_vi(ten, ky_hieu, cap, cha_id, thu_tu) VALUES (?, ?, ?, ?, ?)",
-                (ten, ky_hieu, cap, cha_id, thu_tu),
-            )
-            return con_tro.lastrowid
-
-    def danh_sach_don_vi(self) -> list[dict]:
-        dong = self._kn.execute(
-            "SELECT * FROM don_vi WHERE dang_dung = 1 ORDER BY COALESCE(cha_id, 0), thu_tu, id"
-        ).fetchall()
-        return [dict(d) for d in dong]
-
-    # ---------- số liệu tổng quan ----------
     def so_lieu_tong_quan(self, hom_nay: date | None = None) -> dict:
         """Các con số trên màn Tổng quan. Tuần tính từ Thứ Hai."""
         hom_nay = hom_nay or date.today()
@@ -91,3 +49,18 @@ class Kho:
             "chua_goi_tuan": max(0, quan_so - da_goi_tuan),
             "buoi_goi_tuan": mot("SELECT COUNT(*) FROM buoi_goi WHERE ngay BETWEEN ? AND ?", tu, cuoi_tuan.isoformat()),
         }
+
+    def buoi_goi_gan_day(self, so: int = 5) -> list[dict]:
+        """Các buổi gọi mới nhất kèm số cuộc, số người, tổng thời lượng."""
+        return [dict(d) for d in self._kn.execute(
+            "SELECT b.*, COUNT(c.id) AS so_cuoc, COUNT(DISTINCT c.quan_nhan_id) AS so_nguoi,"
+            " COALESCE(SUM(c.thoi_luong), 0) AS tong_giay"
+            " FROM buoi_goi b LEFT JOIN cuoc_goi c ON c.buoi_goi_id = b.id AND c.ket_qua = 'da_goi'"
+            " GROUP BY b.id ORDER BY b.ngay DESC, b.gio_bat_dau DESC LIMIT ?", (so,))]
+
+    def can_chu_y(self, so: int = 6, hom_nay: date | None = None) -> list[dict]:
+        """Chiến sĩ lâu ngày chưa gọi (mức cảnh báo / chú ý), lâu nhất trước."""
+        hom_nay = hom_nay or date.today()
+        ds = [q for q in self.danh_sach_quan_nhan(hom_nay=hom_nay) if q["danh_gia"].muc in ("canh_bao", "chu_y")]
+        ds.sort(key=lambda q: q["lan_goi_cuoi"] or "")
+        return ds[:so]

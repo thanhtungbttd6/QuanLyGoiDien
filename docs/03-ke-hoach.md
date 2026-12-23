@@ -5,7 +5,7 @@ Mỗi bước là một pull request chạy được ngay. Đánh dấu ✅ khi 
 | Bước | Nội dung | Trạng thái |
 |---|---|---|
 | 1 | **Nền tảng**: README, CLAUDE.md, tài liệu; lược đồ CSDL; hệ thiết kế "Ngà & Cam", phông chữ, biểu tượng; cửa sổ chính với 7 phân hệ; màn Tổng quan khung; kiểm thử, công cụ chụp giao diện | ✅ |
-| 2 | **Đơn vị & quân nhân**: cây đơn vị, hồ sơ quân nhân, danh bạ người thân, nhập Excel theo biểu mẫu, dữ liệu mẫu tên giả (`--du-lieu-mau`) | ⬜ |
+| 2 | **Đơn vị & quân nhân**: màn chào; cây đơn vị; danh sách quân nhân (STT, Họ tên + nhắc thời gian gọi bình quân, CB, CV, ĐV, sửa / xoá bằng biểu tượng); hồ sơ + danh bạ người thân; nhập Excel thông minh; hộp thoại, thông báo, hiệu ứng, âm thanh; dữ liệu mẫu tên giả (`--du-lieu-mau`) | ✅ |
 | 3 | **Buổi gọi**: tạo / mở / đóng buổi gọi, danh sách dự kiến, màn điều hành ghi cuộc gọi với đồng hồ đếm ngược / bấm giờ, gọi ngoài buổi | ⬜ |
 | 4 | **Lịch sử & thống kê**: tra cứu lịch sử; thống kê ngày / tuần / tháng (chưa gọi, gọi ít / nhiều, gọi cho ai, thời gian); biểu đồ; Tổng quan đầy đủ | ⬜ |
 | 5 | **Báo cáo & cài đặt**: xuất Excel / Word, cài đặt ngưỡng, sao lưu / khôi phục, đăng nhập | ⬜ |
@@ -19,3 +19,18 @@ Mỗi bước là một pull request chạy được ngay. Đánh dấu ✅ khi 
 | CheDoNgayTuan | `bao_cao/` (mô hình văn bản hành chính → Excel / Word), `cong_cu/dong_goi_demo.py`, workflow đóng gói | 5, 6 |
 | VisitMilitary | Mô hình tổ chức đại đội / trung đội / tiểu đội hoả lực, quy tắc quản lý chiến sĩ, biểu mẫu Excel nhập danh sách | 2 |
 | VisitMilitary | Vòng đời đợt thăm → buổi gọi, đăng ký dự kiến → danh sách dự kiến, tổng hợp theo đơn vị | 3, 4 |
+
+## Bước 2 – đã làm
+
+- **Màn chào** (`man_hinh/chao.py`): nền loang động, nút "Bắt đầu" (Enter / Space), bấm logo để quay lại.
+- **Đơn vị** (`du_lieu/kho_don_vi.py`, `nghiep_vu/don_vi.py`): đại đội gốc tự tạo; trung đội → tiểu đội, tiểu đội /
+  bộ phận trực thuộc; gợi ý tên, ký hiệu kế tiếp; không xoá khi còn đơn vị con hoặc quân nhân; không cần tài khoản.
+- **Quân nhân** (`du_lieu/kho_quan_nhan.py`, `nghiep_vu/quan_nhan.py`): hồ sơ, danh bạ (một liên hệ chính, giữ id
+  cũ khi sửa); không xoá người đã có cuộc gọi. Dưới họ tên: đánh giá 28 ngày gần nhất (`nghiep_vu/thong_ke.py`,
+  ngưỡng chú ý > 10 ngày, cảnh báo > 21 ngày, gọi dài > 10 phút / cuộc).
+- **Nhập Excel** (`nghiep_vu/nhap_lieu.py`, `du_lieu/excel.py`): tìm dòng tiêu đề trong 15 dòng đầu mọi trang, nhận
+  tên cột biến thể ("TT", "CB", "SĐT mẹ"…), tự thêm số 0 bị mất, tách nhiều số trong một ô, khớp đơn vị theo ký
+  hiệu / tên, chặn công thức, báo trùng trong file và trùng hồ sơ cũ; xem trước rồi nhập "tất cả hoặc không".
+- **Sinh động**: `hop_thoai.py` (hộp thoại nổi, lớp mờ), `hieu_ung.py` (thông báo trượt, hiện dần, đếm số),
+  `am_thanh.py` + `tai_nguyen/am_thanh/*.wav` (tự tổng hợp bằng `cong_cu/tao_am_thanh.py`).
+- Tổng quan: buổi gọi gần đây và danh sách cần chú ý lấy từ dữ liệu thật.
