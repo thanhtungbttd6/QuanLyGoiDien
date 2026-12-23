@@ -13,7 +13,9 @@ from quanlygoidien.cau_hinh import TEN_PHAN_MEM
 from quanlygoidien.du_lieu.kho import Kho
 from quanlygoidien.giao_dien import am_thanh, bieu_tuong, hieu_ung
 from quanlygoidien.giao_dien.chu_de import M, phong, phong_tieu_de
+from quanlygoidien.giao_dien.hop_thoai import hoi_xac_nhan
 from quanlygoidien.giao_dien.man_hinh import sap_co
+from quanlygoidien.giao_dien.man_hinh.buoi_goi import ManHinhBuoiGoi
 from quanlygoidien.giao_dien.man_hinh.chao import ManHinhChao
 from quanlygoidien.giao_dien.man_hinh.don_vi import ManHinhDonVi
 from quanlygoidien.giao_dien.man_hinh.quan_nhan import ManHinhQuanNhan
@@ -23,7 +25,7 @@ from quanlygoidien.giao_dien.thanh_phan import NutDieuHuong
 # (mã, nhãn, biểu tượng Lucide, lớp màn hình). Thêm phân hệ: thêm một dòng ở đây.
 PHAN_HE = [
     ("tong_quan", "Tổng quan", "layout-dashboard", ManHinhTongQuan),
-    ("buoi_goi", "Buổi gọi", "phone-call", sap_co.ManHinhBuoiGoi),
+    ("buoi_goi", "Buổi gọi", "phone-call", ManHinhBuoiGoi),
     ("lich_su", "Lịch sử cuộc gọi", "history", sap_co.ManHinhLichSu),
     ("quan_nhan", "Quân nhân", "users", ManHinhQuanNhan),
     ("don_vi", "Đơn vị", "network", ManHinhDonVi),
@@ -60,6 +62,8 @@ class CuaSoChinh(QMainWindow):
         self.man_hinh["don_vi"].xem_quan_nhan.connect(self._xem_quan_nhan_don_vi)
         for ma in ("don_vi", "quan_nhan"):
             self.man_hinh[ma].da_thay_doi.connect(self._cap_nhat_don_vi)
+        self.man_hinh["tong_quan"].tao_buoi.connect(self._tao_buoi)
+        self.man_hinh["tong_quan"].mo_buoi.connect(self._mo_buoi)
         self.ma_dang_mo = ""
         if man_chao:
             self.ngoai.setCurrentWidget(self.chao)
@@ -157,6 +161,23 @@ class CuaSoChinh(QMainWindow):
                 hieu_ung.hien_dan(man, 220)
         self.ma_dang_mo = ma
         man.lam_moi()
+
+    def _tao_buoi(self) -> None:
+        self.mo("buoi_goi")
+        self.man_hinh["buoi_goi"].tao_buoi()
+
+    def _mo_buoi(self, buoi_id: int) -> None:
+        self.man_hinh["buoi_goi"].mo_buoi(buoi_id)
+        self.mo("buoi_goi")
+
+    def closeEvent(self, e):  # noqa: N802
+        buoi = self.kho.buoi_dang_dien_ra() if self.isVisible() else None
+        dang = len(self.kho.cuoc_dang_goi(buoi["id"])) if buoi else 0
+        if dang and not hoi_xac_nhan(self, f"Còn {dang} máy đang gọi", "Đồng hồ vẫn tính tiếp khi mở lại phần mềm, "
+                                     "nhưng sẽ không có âm báo hết giờ.", "Đóng phần mềm", nguy_hiem=True):
+            e.ignore()
+            return
+        super().closeEvent(e)
 
     def _xem_quan_nhan_don_vi(self, don_vi_id: int) -> None:
         self.man_hinh["quan_nhan"].loc_don_vi(don_vi_id)

@@ -5,11 +5,15 @@
 ghi từng cuộc gọi với **đồng hồ đếm ngược / bấm giờ**, rồi **thống kê** ai chưa được gọi, ai gọi ít, gọi nhiều,
 gọi cho ai, tổng thời gian gọi theo ngày, tuần, tháng.
 
-> Phiên bản **0.2.0 – bước 2: đơn vị & quân nhân**. Có màn chào, cây đơn vị, hồ sơ quân nhân và danh bạ người
-> thân, nhập Excel thông minh, hộp thoại, thông báo, hiệu ứng và âm thanh. Các phân hệ còn lại làm dần theo
+> Phiên bản **0.3.0 – bước 3: buổi gọi**. Đã có đơn vị, quân nhân, danh bạ người thân, nhập Excel, và tổ chức buổi
+> gọi theo từng máy với đồng hồ đếm ngược / bấm giờ. Các phân hệ còn lại làm dần theo
 > [kế hoạch](docs/03-ke-hoach.md).
 
 ![Màn chào](docs/anh/00-chao.png)
+
+![Điều hành buổi gọi: các máy bên trái, theo dõi ai đã / chưa được gọi bên phải](docs/anh/05-buoi-goi.png)
+
+![Chọn chiến sĩ, người thân, cách đếm giờ](docs/anh/06-chon-goi.png)
 
 ![Danh sách quân nhân: dưới họ tên là nhắc thời gian gọi bình quân](docs/anh/03-quan-nhan.png)
 
@@ -20,7 +24,7 @@ gọi cho ai, tổng thời gian gọi theo ngày, tuần, tháng.
 | Phân hệ | Nội dung | Bước |
 |---|---|---|
 | Tổng quan | Số liệu tuần hiện tại: quân số, số cuộc gọi, thời gian gọi, số người chưa được gọi; buổi gọi gần đây; cần chú ý | 1 (khung) → 4 |
-| Buổi gọi | Tạo buổi gọi, danh sách dự kiến, ghi cuộc gọi với đồng hồ đếm ngược / bấm giờ | 3 |
+| Buổi gọi | Tạo buổi gọi, tối đa 8 máy, ghi cuộc gọi với đồng hồ đếm ngược / bấm giờ, theo dõi ai đã / chưa được gọi | 3 ✅ |
 | Lịch sử cuộc gọi | Tra cứu theo ngày, đơn vị, chiến sĩ, người nghe | 4 |
 | Quân nhân | Hồ sơ chiến sĩ, danh bạ người thân, nhập từ Excel (tự nhận cột, xem trước, báo dòng lỗi) | 2 ✅ |
 | Đơn vị | Đại đội, trung đội, tiểu đội, bộ phận (không cần tài khoản cho trung đội) | 2 ✅ |
@@ -42,6 +46,9 @@ python -m quanlygoidien.cong_cu.chup_giao_dien  # chụp ảnh mọi màn hình 
 
 Nếu PowerShell chặn `Activate.ps1`: chạy `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` một lần.
 Trên Linux / macOS: `source .venv/bin/activate`.
+
+Thay âm báo hết giờ bằng giọng đọc: chép đè `quanlygoidien/tai_nguyen/am_thanh/het_gio.wav`, hoặc thêm file riêng
+từng máy `het_gio_may_1.wav` … `het_gio_may_8.wav` (định dạng WAV).
 
 Âm thanh chỉ phát trên Windows; tắt / bật bằng nút loa ở góc dưới thanh bên.
 

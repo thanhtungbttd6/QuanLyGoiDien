@@ -6,7 +6,7 @@ Mỗi bước là một pull request chạy được ngay. Đánh dấu ✅ khi 
 |---|---|---|
 | 1 | **Nền tảng**: README, CLAUDE.md, tài liệu; lược đồ CSDL; hệ thiết kế "Ngà & Cam", phông chữ, biểu tượng; cửa sổ chính với 7 phân hệ; màn Tổng quan khung; kiểm thử, công cụ chụp giao diện | ✅ |
 | 2 | **Đơn vị & quân nhân**: màn chào; cây đơn vị; danh sách quân nhân (STT, Họ tên + nhắc thời gian gọi bình quân, CB, CV, ĐV, sửa / xoá bằng biểu tượng); hồ sơ + danh bạ người thân; nhập Excel thông minh; hộp thoại, thông báo, hiệu ứng, âm thanh; dữ liệu mẫu tên giả (`--du-lieu-mau`) | ✅ |
-| 3 | **Buổi gọi**: tạo / mở / đóng buổi gọi, danh sách dự kiến, màn điều hành ghi cuộc gọi với đồng hồ đếm ngược / bấm giờ, gọi ngoài buổi | ⬜ |
+| 3 | **Buổi gọi**: tạo buổi (tên, thời gian toàn buổi, mỗi cuộc), tối đa 8 máy, chọn chiến sĩ và người thân (thêm mới tại chỗ), đếm ngược / bấm giờ có báo hết giờ, bảng theo dõi so buổi trước và tuần | ✅ |
 | 4 | **Lịch sử & thống kê**: tra cứu lịch sử; thống kê ngày / tuần / tháng (chưa gọi, gọi ít / nhiều, gọi cho ai, thời gian); biểu đồ; Tổng quan đầy đủ | ⬜ |
 | 5 | **Báo cáo & cài đặt**: xuất Excel / Word, cài đặt ngưỡng, sao lưu / khôi phục, đăng nhập | ⬜ |
 | 6 | **Đóng gói**: file .exe (PyInstaller) qua GitHub Actions, hướng dẫn sử dụng | ⬜ |
@@ -34,3 +34,15 @@ Mỗi bước là một pull request chạy được ngay. Đánh dấu ✅ khi 
 - **Sinh động**: `hop_thoai.py` (hộp thoại nổi, lớp mờ), `hieu_ung.py` (thông báo trượt, hiện dần, đếm số),
   `am_thanh.py` + `tai_nguyen/am_thanh/*.wav` (tự tổng hợp bằng `cong_cu/tao_am_thanh.py`).
 - Tổng quan: buổi gọi gần đây và danh sách cần chú ý lấy từ dữ liệu thật.
+
+## Bước 3 – đã làm
+
+- **Buổi gọi** (`man_hinh/buoi_goi.py`, `du_lieu/kho_buoi_goi.py`, `nghiep_vu/buoi_goi.py`): mỗi lúc một buổi đang diễn
+  ra; kết thúc rồi vẫn mở lại được; chỉ xoá buổi chưa có cuộc gọi.
+- **Điều hành** (`man_hinh/dieu_hanh.py`, `may_goi.py`, `hop_thoai_goi.py`): thẻ Máy 1–8 đổi màu theo đồng hồ (đang gọi,
+  còn 30 giây, hết giờ). Cuộc gọi ghi vào sổ ngay lúc bắt đầu (`ket_qua = 'dang_goi'`), đồng hồ tính từ giờ bắt đầu nên
+  tắt phần mềm không mất; cuộc treo quá 3 giờ tự đóng theo thời gian cho phép.
+- **Theo dõi**: chưa gọi (lâu nhất trước), đã gọi, gọi nhiều trong tuần (từ 2 cuộc và gấp rưỡi bình quân), sổ buổi này.
+- **Buổi trước** = buổi đã kết thúc gần nhất có ít nhất một cuộc gọi. Tổng quan thêm thẻ "Chưa được gọi buổi trước".
+- Lược đồ 2: thêm `buoi_goi.so_may`, `cuoc_goi.may` (tự nâng cấp dữ liệu cũ).
+- Chưa làm: danh sách dự kiến (`buoi_goi_du_kien`), cuộc gọi ngoài buổi, giọng đọc báo hết giờ.

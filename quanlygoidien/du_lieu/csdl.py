@@ -8,7 +8,7 @@ from __future__ import annotations
 import sqlite3
 from pathlib import Path
 
-PHIEN_BAN_LUOC_DO = 1
+PHIEN_BAN_LUOC_DO = 2
 
 LUOC_DO = """
 -- Khoá – giá trị: tên đơn vị, cài đặt (ngưỡng thống kê, thời lượng mặc định…), phiên bản lược đồ.
@@ -73,6 +73,7 @@ CREATE TABLE IF NOT EXISTS buoi_goi (
     ghi_chu TEXT NOT NULL DEFAULT '',
     bat_dau_luc TEXT,                    -- thời điểm thực tế mở buổi
     ket_thuc_luc TEXT,                   -- thời điểm thực tế đóng buổi
+    so_may INTEGER NOT NULL DEFAULT 0,   -- số máy điện thoại đang bày ra trong buổi (tối đa 8)
     tao_luc TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
 );
 CREATE INDEX IF NOT EXISTS ix_buoi_goi_ngay ON buoi_goi(ngay);
@@ -103,6 +104,7 @@ CREATE TABLE IF NOT EXISTS cuoc_goi (
     ket_qua TEXT NOT NULL DEFAULT 'da_goi',         -- danh_muc.KET_QUA_CUOC_GOI
     ghi_chu TEXT NOT NULL DEFAULT '',
     nguoi_ghi TEXT NOT NULL DEFAULT '',
+    may INTEGER,                         -- gọi trên máy số mấy của buổi
     tao_luc TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
 );
 CREATE INDEX IF NOT EXISTS ix_cuoc_goi_quan_nhan ON cuoc_goi(quan_nhan_id, bat_dau_luc);
@@ -153,4 +155,10 @@ def mo(duong_dan: Path | str) -> sqlite3.Connection:
 
 
 def _nang_cap(ket_noi: sqlite3.Connection) -> None:
-    """Nâng cấp CSDL tạo bởi phiên bản cũ, giữ nguyên dữ liệu. (Lược đồ 1: chưa có bước nào.)"""
+    """Nâng cấp CSDL tạo bởi phiên bản cũ, giữ nguyên dữ liệu.
+
+    1 → 2: thêm ``buoi_goi.so_may``, ``cuoc_goi.may``.
+    """
+    for bang, cot, kieu in (("buoi_goi", "so_may", "INTEGER NOT NULL DEFAULT 0"), ("cuoc_goi", "may", "INTEGER")):
+        if cot not in {d["name"] for d in ket_noi.execute(f"PRAGMA table_info({bang})")}:
+            ket_noi.execute(f"ALTER TABLE {bang} ADD COLUMN {cot} {kieu}")

@@ -17,7 +17,7 @@ quanlygoidien/
 
 Chiều phụ thuộc một hướng: `giao_dien → bao_cao → du_lieu → nghiep_vu`. Giao diện không viết SQL.
 
-### Lược đồ dữ liệu (phiên bản 1)
+### Lược đồ dữ liệu (phiên bản 2)
 
 | Bảng | Vai trò |
 |---|---|
@@ -25,9 +25,9 @@ Chiều phụ thuộc một hướng: `giao_dien → bao_cao → du_lieu → ngh
 | `don_vi` | Cây đơn vị (`cap`: dai_doi / trung_doi / tieu_doi / bo_phan, `cha_id`) |
 | `quan_nhan` | Hồ sơ quân nhân, trạng thái |
 | `nguoi_than` | Danh bạ người thân: quan hệ, số (chuẩn hoá), liên hệ chính; duy nhất theo (quân nhân, số) |
-| `buoi_goi` | Buổi gọi: ngày, giờ, thời lượng cho phép, trạng thái, thời điểm mở / đóng thực tế |
+| `buoi_goi` | Buổi gọi: ngày, giờ, thời lượng cho phép, số máy, trạng thái, thời điểm mở / đóng thực tế |
 | `buoi_goi_du_kien` | Danh sách chiến sĩ dự kiến gọi trong buổi |
-| `cuoc_goi` | Một dòng sổ: chiến sĩ, người nghe (bản chụp tên / quan hệ / số), bắt đầu, kết thúc, thời lượng, chế độ đếm, kết quả, ghi chú |
+| `cuoc_goi` | Một dòng sổ: máy số mấy, chiến sĩ, người nghe (bản chụp tên / quan hệ / số), bắt đầu, kết thúc, thời lượng, chế độ đếm, kết quả, ghi chú |
 | `nguoi_dung` | Tài khoản cán bộ (bước 5) |
 | `nhat_ky` | Nhật ký sửa / xoá |
 

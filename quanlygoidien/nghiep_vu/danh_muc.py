@@ -61,6 +61,7 @@ TRANG_THAI_BUOI_GOI = {
 }
 
 KET_QUA_CUOC_GOI = {
+    "dang_goi": "Đang gọi",       # đồng hồ đang chạy, chưa tính vào thống kê
     "da_goi": "Đã gọi",
     "khong_nghe_may": "Không nghe máy",
     "khong_lien_lac_duoc": "Không liên lạc được",

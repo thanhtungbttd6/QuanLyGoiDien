@@ -54,6 +54,54 @@ def _tao_file_excel_mau(duong_dan: Path) -> None:
     so.save(duong_dan)
 
 
+def _chup_buoi_goi(cua_so, kho, ra: Path) -> None:
+    """Buổi đang diễn ra với đủ trạng thái máy: rảnh, đang gọi, sắp hết giờ, hết giờ, bấm giờ."""
+    from datetime import datetime, timedelta
+
+    from quanlygoidien.giao_dien.man_hinh.buoi_goi import HopThoaiBuoiGoi
+    from quanlygoidien.giao_dien.man_hinh.hop_thoai_goi import HopThoaiChonGoi, HopThoaiDangGoi
+    _cho(3600)   # chờ thông báo trước tự ẩn
+    _chup_kem_hop_thoai(cua_so, HopThoaiBuoiGoi(cua_so, kho), ra / "30-tao-buoi.png")
+    luc = datetime.now()
+    dau = luc - timedelta(minutes=25)
+    buoi = kho.tao_buoi_goi({"ten": "Tối Thứ Tư 23/12", "ngay": dau.date(), "gio_bat_dau": f"{dau:%H:%M}",
+                             "phut_toan_buoi": 60, "phut_moi_cuoc": 5})
+    man = cua_so.man_hinh["buoi_goi"]
+    man.mo_buoi(buoi)
+    cua_so.mo("buoi_goi")
+    _cho(500)
+    cua_so.grab().save(str(ra / "31-buoi-moi.png"))
+    kho.dat_so_may(buoi, 6)
+    ds = [q for q in kho.theo_doi_buoi(buoi) if q["so_nguoi_than"]]
+    for i, q in enumerate(ds[2:8] + ds[-4:]):
+        bat_dau = luc - timedelta(minutes=24 - 2 * i)
+        c = kho.bat_dau_goi(buoi, 1 + i % 5, q["id"], kho.danh_ba(q["id"])[0]["id"], luc=bat_dau)
+        kho.ket_thuc_goi(c, "da_goi" if i != 4 else "khong_nghe_may", luc=bat_dau + timedelta(seconds=150 + 17 * i))
+    for may, q, giay, che_do in ((1, ds[20], 95, "dem_nguoc"), (2, ds[21], 280, "dem_nguoc"),
+                                 (3, ds[22], 316, "dem_nguoc"), (4, ds[23], 402, "bam_gio")):
+        kho.bat_dau_goi(buoi, may, q["id"], kho.danh_ba(q["id"])[0]["id"], che_do, 300, luc - timedelta(seconds=giay))
+    man.lam_moi()
+    _cho(500)
+    cua_so.grab().save(str(ra / "38-het-gio.png"))
+    _cho(3400)
+    cua_so.grab().save(str(ra / "32-dieu-hanh.png"))
+    for ma in ("da", "nhieu", "so"):
+        man.dieu_hanh.nut_loc[ma].click()
+        _cho(80)
+        cua_so.grab().save(str(ra / f"33-loc-{ma}.png"))
+    b = kho.lay_buoi_goi(buoi)
+    _chup_kem_hop_thoai(cua_so, HopThoaiChonGoi(cua_so, kho, b, 5, ds[0]["id"]), ra / "34-chon-goi.png")
+    hop = HopThoaiChonGoi(cua_so, kho, b, 5, ds[0]["id"])
+    hop.nut_them.click()
+    _chup_kem_hop_thoai(cua_so, hop, ra / "35-them-nguoi-than.png")
+    _chup_kem_hop_thoai(cua_so, HopThoaiDangGoi(cua_so, kho, kho.cuoc_dang_goi(buoi)[1]), ra / "36-dang-goi.png")
+    cua_so.resize(1366, 740)
+    kho.dat_so_may(buoi, 8)
+    man.lam_moi()
+    _cho(300)
+    cua_so.grab().save(str(ra / "37-tam-may-1366.png"))
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = argv if argv is not None else sys.argv[1:]
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -105,6 +153,7 @@ def main(argv: list[str] | None = None) -> int:
     _tao_file_excel_mau(tep)
     _chup_kem_hop_thoai(cua_so, HopThoaiNhapExcel(qn, kho, tep), thu_muc_ra / "23-nhap-excel.png")
     assert isinstance(hop, HopThoai)
+    _chup_buoi_goi(cua_so, kho, thu_muc_ra)
     print(f"Đã lưu ảnh vào {thu_muc_ra.resolve()}")
     kho.dong()
     return 0

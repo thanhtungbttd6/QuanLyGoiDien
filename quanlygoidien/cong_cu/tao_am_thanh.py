@@ -55,6 +55,9 @@ AM_THANH = {
     "loi": ([("D4", 0.0, 0.9), ("D4", 0.16, 0.9)], 0.8),
     "xoa": ([("G5", 0.0, 0.7), ("D5", 0.08, 0.7)], 0.6),
     "mo": ([("C6", 0.0, 0.35)], 0.18),
+    "sap_het": ([("E5", 0.0, 0.7), ("E5", 0.2, 0.7)], 0.7),
+    # hết giờ cuộc gọi: ba hồi chuông, mỗi hồi ba tiếng
+    "het_gio": ([(n, hoi * 0.75 + i * 0.13, 0.9) for hoi in range(3) for i, n in enumerate(("A5", "C6", "A5"))], 2.6),
 }
 
 
@@ -71,7 +74,7 @@ def ghi(ten: str, mau: list[float], am_luong: float = 0.4) -> None:
 
 def main() -> None:
     for ten, (cac_not, dai) in AM_THANH.items():
-        ghi(ten, _ghep(cac_not, dai), 0.22 if ten == "mo" else 0.4)
+        ghi(ten, _ghep(cac_not, dai), {"mo": 0.22, "het_gio": 0.75}.get(ten, 0.4))
     print("Đã tạo:", ", ".join(AM_THANH))
 
 

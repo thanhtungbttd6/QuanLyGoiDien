@@ -125,6 +125,11 @@ QPushButton[kieu="bieu_tuong"], QPushButton[kieu="bieu_tuong_xoa"] {{
 QPushButton[kieu="bieu_tuong"]:hover {{ background: {M.CAM_NHAT_2}; border-color: {M.CAM_VIEN}; }}
 QPushButton[kieu="bieu_tuong_xoa"]:hover {{ background: {M.DO_NHAT}; border-color: #EFC2BC; }}
 
+/* nút lọc dạng thẻ (đang chọn: cam nhạt) */
+QPushButton[kieu="the_loc"] {{ background: transparent; border: 1px solid transparent; color: {M.CHU_PHU}; padding: 7px 11px; }}
+QPushButton[kieu="the_loc"]:hover {{ background: {M.CAM_NHAT_2}; color: {M.CAM_DAM}; }}
+QPushButton[kieu="the_loc"]:checked {{ background: {M.CAM_NHAT}; color: {M.CAM_DAM}; border-color: {M.CAM_VIEN}; }}
+
 /* ---------- ô nhập ---------- */
 QLineEdit, QDateEdit, QTimeEdit, QSpinBox, QComboBox, QPlainTextEdit, QTextEdit {{
     background: {M.THE};

@@ -22,6 +22,7 @@ def nut(chu: str, kieu: str = "", ten_bieu_tuong: str | None = None) -> QPushBut
     if kieu:
         b.setProperty("kieu", kieu)
     if ten_bieu_tuong:
+        b.setText(f" {chu}")  # Qt đặt chữ quá sát biểu tượng
         mau = {"chinh": "#FFFFFF", "phu": M.XANH_DAM}.get(kieu, M.CHU_PHU)
         b.setIcon(bieu_tuong.icon(ten_bieu_tuong, mau, 16, mau_re=None if kieu else M.CAM_DAM))
         b.setIconSize(QSize(16, 16))

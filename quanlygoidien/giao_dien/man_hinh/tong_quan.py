@@ -1,10 +1,10 @@
-"""Tổng quan: các con số của tuần hiện tại. Bước 1 hiện khung và số thật từ CSDL (đang trống)."""
+"""Tổng quan: các con số của tuần hiện tại, buổi gọi gần đây, chiến sĩ cần chú ý."""
 
 from __future__ import annotations
 
 from datetime import date
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QFrame, QGridLayout, QHBoxLayout, QLabel, QVBoxLayout
 
@@ -18,19 +18,22 @@ from quanlygoidien.nghiep_vu.thoi_gian import dinh_dang_ngay, dinh_dang_thoi_luo
 
 class ManHinhTongQuan(ManHinh):
     TIEU_DE = "Tổng quan"
+    tao_buoi = Signal()
+    mo_buoi = Signal(int)
 
     def __init__(self, kho: Kho, parent=None):
         super().__init__(kho, parent)
         self.nut_buoi_moi = self.tieu_de.them_nut(nut("Tạo buổi gọi", "chinh", "plus"))
+        self.nut_buoi_moi.clicked.connect(self.tao_buoi)
 
         luoi = QGridLayout()
         luoi.setHorizontalSpacing(16)
         luoi.setVerticalSpacing(16)
         self.the_quan_so = TheChiSo("Quân số", "users", "xanh")
         self.the_cuoc_goi = TheChiSo("Cuộc gọi tuần này", "phone-call", "cam")
-        self.the_thoi_gian = TheChiSo("Thời gian gọi tuần này", "timer", "xanh")
+        self.the_buoi_truoc = TheChiSo("Chưa được gọi buổi trước", "history", "ho_phach")
         self.the_chua_goi = TheChiSo("Chưa được gọi tuần này", "phone-missed", "ho_phach")
-        for i, the in enumerate((self.the_quan_so, self.the_cuoc_goi, self.the_thoi_gian, self.the_chua_goi)):
+        for i, the in enumerate((self.the_quan_so, self.the_cuoc_goi, self.the_buoi_truoc, self.the_chua_goi)):
             luoi.addWidget(the, 0, i)
         self.than.addLayout(luoi)
 
@@ -61,13 +64,17 @@ class ManHinhTongQuan(ManHinh):
         self.tieu_de.mo_ta.show()
         so = self.kho.so_lieu_tong_quan(hom_nay)
         self.the_quan_so.dat(so["quan_so"], f"{so['nguoi_than']} số người thân đã đăng ký")
-        self.the_cuoc_goi.dat(so["cuoc_goi_tuan"], f"trong {so['buoi_goi_tuan']} buổi gọi")
-        self.the_thoi_gian.dat(dinh_dang_thoi_luong_chu(so["thoi_luong_tuan"]), "tổng thời lượng các cuộc gọi")
+        self.the_cuoc_goi.dat(so["cuoc_goi_tuan"], f"{so['buoi_goi_tuan']} buổi · {dinh_dang_thoi_luong_chu(so['thoi_luong_tuan'])}")
+        truoc = self.kho.chua_goi_buoi_truoc()
+        if truoc:
+            self.the_buoi_truoc.dat(truoc["so_chua"], f"{truoc['buoi']['ten']} · {truoc['buoi']['so_nguoi']} người đã gọi")
+            hieu_ung.dem_so(self.the_buoi_truoc.so, truoc["so_chua"])
+        else:
+            self.the_buoi_truoc.dat("—", "chưa có buổi gọi nào")
         self.the_chua_goi.dat(so["chua_goi_tuan"], f"{so['da_goi_tuan']} chiến sĩ đã gọi")
         for the, khoa in ((self.the_quan_so, "quan_so"), (self.the_cuoc_goi, "cuoc_goi_tuan"),
                           (self.the_chua_goi, "chua_goi_tuan")):
             hieu_ung.dem_so(the.so, so[khoa])
-        hieu_ung.dem_so(self.the_thoi_gian.so, so["thoi_luong_tuan"] or 0, dinh_dang_thoi_luong_chu)
         self._do_buoi_goi()
         self._do_chu_y()
 
@@ -91,7 +98,9 @@ class ManHinhTongQuan(ManHinh):
                               + (f" – {b['gio_ket_thuc']}" if b["gio_ket_thuc"] else ""),
                               f"{b['so_nguoi']} người · {dinh_dang_thoi_luong_chu(b['tong_giay'])}")
                 for b in ds]
-        for d in dong:
+        for d, b in zip(dong, ds):
+            d.setCursor(Qt.CursorShape.PointingHandCursor)
+            d.bam.connect(lambda ma=b["id"]: self.mo_buoi.emit(ma))
             self.ds_buoi.addWidget(d)
         hieu_ung.hien_lan_luot(dong, 260, 50)
 
@@ -114,6 +123,7 @@ class ManHinhTongQuan(ManHinh):
 class _DongDanhSach(QFrame):
     """Dòng gọn: chip biểu tượng + tiêu đề / dòng phụ + chữ bên phải; rê chuột nền cam rất nhạt."""
 
+    bam = Signal()
     _TONG = {"xanh": (M.XANH_NHAT, M.XANH_DAM), "ho_phach": (M.HO_PHACH_NHAT, M.HO_PHACH), "do": (M.DO_NHAT, M.DO)}
 
     def __init__(self, ten_bt: str, tong: str, tieu_de: str, phu: str, phai: str):
@@ -144,3 +154,8 @@ class _DongDanhSach(QFrame):
         r.setFont(phong(12.5, QFont.Weight.DemiBold))
         r.setStyleSheet(f"color: {mau};")
         h.addWidget(r)
+
+    def mouseReleaseEvent(self, e):  # noqa: N802
+        if e.button() == Qt.MouseButton.LeftButton and self.rect().contains(e.position().toPoint()):
+            self.bam.emit()
+        super().mouseReleaseEvent(e)

@@ -5,20 +5,6 @@ from __future__ import annotations
 from quanlygoidien.giao_dien.man_hinh.co_so import ManHinhSapCo
 
 
-class ManHinhBuoiGoi(ManHinhSapCo):
-    TIEU_DE = "Buổi gọi"
-    MO_TA = "Tổ chức cho chiến sĩ gọi về nhà trong giờ đọc báo, xem tin buổi tối."
-    BUOC = 3
-    BIEU_TUONG = "phone-call"
-    CHUC_NANG = [
-        "Tạo buổi gọi: ngày, giờ, địa điểm, cán bộ phụ trách, thời lượng cho phép mỗi cuộc.",
-        "Lập danh sách chiến sĩ dự kiến gọi, ưu tiên người lâu chưa được gọi.",
-        "Ghi cuộc gọi: chọn chiến sĩ, chọn người thân trong danh bạ (hoặc số mới).",
-        "Đồng hồ đếm ngược hoặc bấm giờ, báo khi hết thời lượng; ghi kết quả và ghi chú.",
-        "Ghi cuộc gọi ngoài buổi (đột xuất).",
-    ]
-
-
 class ManHinhLichSu(ManHinhSapCo):
     TIEU_DE = "Lịch sử cuộc gọi"
     MO_TA = "Tra cứu mọi cuộc gọi đã ghi trong sổ."

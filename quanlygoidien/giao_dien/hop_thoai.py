@@ -128,6 +128,7 @@ class HopThoai(QDialog):
 
     def done(self, ket_qua: int) -> None:  # noqa: D401 – gỡ lớp phủ khi đóng
         if self._lop_phu is not None:
+            self._lop_phu.hide()
             self._lop_phu.deleteLater()
             self._lop_phu = None
         super().done(ket_qua)
