@@ -1,0 +1,26 @@
+# Môi trường ảo, bộ đệm Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Ảnh chụp giao diện tạm
+anh-giao-dien/
+
+# Dữ liệu chạy thật – KHÔNG đưa dữ liệu quân nhân, số điện thoại lên git
+du-lieu/
+*.db
+*.db-shm
+*.db-wal
+*.xlsx
+*.docx
+!quanlygoidien/tai_nguyen/**/*.xlsx
+
+.vscode/
+.idea/
+
+# Bản đóng gói
+build/
+dist/
+dong-goi/
+*.spec

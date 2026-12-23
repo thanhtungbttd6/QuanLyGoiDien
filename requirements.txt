@@ -1,0 +1,6 @@
+# Cài trong môi trường ảo:  python -m pip install -r requirements.txt
+# Không gói nào gọi ra Internet khi chạy. Thêm gói: ghim phiên bản và ghi lý do trong PR.
+PySide6-Essentials==6.12.1   # giao diện Qt (lõi + QtSvg cho biểu tượng; không kèm WebEngine)
+openpyxl==3.1.5              # nhập danh sách từ Excel, xuất báo cáo Excel (từ bước 2)
+python-docx==1.2.0           # xuất báo cáo Word (bước 5)
+pytest==9.2.0                # kiểm thử
