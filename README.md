@@ -5,8 +5,8 @@
 ghi từng cuộc gọi với **đồng hồ đếm ngược / bấm giờ**, rồi **thống kê** ai chưa được gọi, ai gọi ít, gọi nhiều,
 gọi cho ai, tổng thời gian gọi theo ngày, tuần, tháng.
 
-> Phiên bản **0.3.0 – bước 3: buổi gọi**. Đã có đơn vị, quân nhân, danh bạ người thân, nhập Excel, và tổ chức buổi
-> gọi theo từng máy với đồng hồ đếm ngược / bấm giờ. Các phân hệ còn lại làm dần theo
+> Phiên bản **0.4.0 – bước 4: thống kê**. Đã có đơn vị, quân nhân, danh bạ người thân, nhập Excel, tổ chức buổi gọi
+> theo từng máy với đồng hồ đếm ngược / bấm giờ, và thống kê theo buổi, tuần, tháng, đơn vị. Các phân hệ còn lại làm dần theo
 > [kế hoạch](docs/03-ke-hoach.md).
 
 ![Màn chào](docs/anh/00-chao.png)
@@ -14,6 +14,8 @@ gọi cho ai, tổng thời gian gọi theo ngày, tuần, tháng.
 ![Điều hành buổi gọi: các máy bên trái, theo dõi ai đã / chưa được gọi bên phải](docs/anh/05-buoi-goi.png)
 
 ![Chọn chiến sĩ, người thân, cách đếm giờ](docs/anh/06-chon-goi.png)
+
+![Thống kê: diễn biến, so sánh đơn vị, chi tiết từng người](docs/anh/07-thong-ke.png)
 
 ![Danh sách quân nhân: dưới họ tên là nhắc thời gian gọi bình quân](docs/anh/03-quan-nhan.png)
 
@@ -28,7 +30,7 @@ gọi cho ai, tổng thời gian gọi theo ngày, tuần, tháng.
 | Lịch sử cuộc gọi | Tra cứu theo ngày, đơn vị, chiến sĩ, người nghe | 4 |
 | Quân nhân | Hồ sơ chiến sĩ, danh bạ người thân, nhập từ Excel (tự nhận cột, xem trước, báo dòng lỗi) | 2 ✅ |
 | Đơn vị | Đại đội, trung đội, tiểu đội, bộ phận (không cần tài khoản cho trung đội) | 2 ✅ |
-| Thống kê | Chưa gọi, gọi ít / nhiều, gọi cho ai nhiều, thời gian gọi theo ngày / tuần / tháng | 4 |
+| Thống kê | Chưa gọi, gọi ít / nhiều, gọi cho ai nhiều, thời gian gọi theo buổi / tuần / tháng, so sánh đơn vị | 4 ✅ |
 | Cài đặt | Tên đơn vị, ngưỡng thống kê, sao lưu, báo cáo Excel / Word, đăng nhập | 5 |
 
 ## Cài đặt và chạy (Windows, PowerShell, Python 3.11 trở lên)

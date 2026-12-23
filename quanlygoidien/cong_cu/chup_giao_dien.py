@@ -54,6 +54,20 @@ def _tao_file_excel_mau(duong_dan: Path) -> None:
     so.save(duong_dan)
 
 
+def _chup_thong_ke(cua_so, kho, ra: Path) -> None:
+    """Cả trang thống kê (kể cả phần phải cuộn) ở vài bộ lọc."""
+    cua_so.mo("thong_ke")
+    man = cua_so.man_hinh["thong_ke"]
+    trung_doi = next(d["id"] for d in kho.cay_don_vi() if d["cap"] == "trung_doi")
+    for ten, loai, dv in (("tuan", "tuan", None), ("buoi", "buoi", None), ("thang-b1", "thang", trung_doi),
+                          ("tat-ca", "tat_ca", None)):
+        man.loai.nut[loai].click()
+        man.o_don_vi.setCurrentIndex(max(0, man.o_don_vi.findData(dv)))
+        man.nhom.nut["chua" if loai != "tat_ca" else "nhieu"].click()
+        _cho(600)
+        man.than.parentWidget().grab().save(str(ra / f"40-thong-ke-{ten}.png"))
+
+
 def _chup_buoi_goi(cua_so, kho, ra: Path) -> None:
     """Buổi đang diễn ra với đủ trạng thái máy: rảnh, đang gọi, sắp hết giờ, hết giờ, bấm giờ."""
     from datetime import datetime, timedelta
@@ -153,6 +167,7 @@ def main(argv: list[str] | None = None) -> int:
     _tao_file_excel_mau(tep)
     _chup_kem_hop_thoai(cua_so, HopThoaiNhapExcel(qn, kho, tep), thu_muc_ra / "23-nhap-excel.png")
     assert isinstance(hop, HopThoai)
+    _chup_thong_ke(cua_so, kho, thu_muc_ra)
     _chup_buoi_goi(cua_so, kho, thu_muc_ra)
     print(f"Đã lưu ảnh vào {thu_muc_ra.resolve()}")
     kho.dong()

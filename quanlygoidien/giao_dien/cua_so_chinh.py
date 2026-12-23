@@ -19,6 +19,7 @@ from quanlygoidien.giao_dien.man_hinh.buoi_goi import ManHinhBuoiGoi
 from quanlygoidien.giao_dien.man_hinh.chao import ManHinhChao
 from quanlygoidien.giao_dien.man_hinh.don_vi import ManHinhDonVi
 from quanlygoidien.giao_dien.man_hinh.quan_nhan import ManHinhQuanNhan
+from quanlygoidien.giao_dien.man_hinh.thong_ke import ManHinhThongKe
 from quanlygoidien.giao_dien.man_hinh.tong_quan import ManHinhTongQuan
 from quanlygoidien.giao_dien.thanh_phan import NutDieuHuong
 
@@ -29,7 +30,7 @@ PHAN_HE = [
     ("lich_su", "Lịch sử cuộc gọi", "history", sap_co.ManHinhLichSu),
     ("quan_nhan", "Quân nhân", "users", ManHinhQuanNhan),
     ("don_vi", "Đơn vị", "network", ManHinhDonVi),
-    ("thong_ke", "Thống kê", "chart-column", sap_co.ManHinhThongKe),
+    ("thong_ke", "Thống kê", "chart-column", ManHinhThongKe),
     ("cai_dat", "Cài đặt", "settings", sap_co.ManHinhCaiDat),
 ]
 

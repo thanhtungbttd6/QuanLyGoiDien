@@ -1,0 +1,104 @@
+"""Thống kê theo kỳ: chọn kỳ, gộp số liệu, so đơn vị, xếp nhóm; màn Thống kê khớp số trong CSDL."""
+
+from datetime import date, datetime, timedelta
+
+from quanlygoidien.nghiep_vu import thong_ke_ky as tk
+
+T2 = date(2026, 12, 21)
+
+
+def _c(qn, ngay, giay=300, dv=1, buoi=None, qh="me", kq="da_goi", con=True):
+    return tk.Cuoc(qn, dv, buoi, ngay, giay, qh, kq, con)
+
+
+def test_cac_ky():
+    cuoc = [_c(1, date(2026, 12, 6), buoi=1), _c(1, date(2026, 12, 22), buoi=3), _c(1, T2, kq="khong_nghe_may", buoi=2)]
+    buoi = [{"id": i, "ten": f"B{i}", "ngay": n} for i, n in ((1, "2026-12-06"), (2, "2026-12-21"), (3, "2026-12-22"))]
+    tuan = tk.cac_ky("tuan", cuoc, buoi, date(2026, 12, 23))
+    assert [k.tu.day for k in tuan] == [30, 7, 14, 21]           # liền mạch, kể cả tuần không gọi
+    assert [k.buoi_id for k in tk.cac_ky("buoi", cuoc, buoi, T2)] == [1, 3]   # bỏ buổi không có cuộc đã gọi
+    assert [k.nhan for k in tk.cac_ky("thang", cuoc, buoi, date(2027, 1, 2))] == ["Tháng 12/2026", "Tháng 1/2027"]
+    assert len(tk.cac_ky("tuan", [], [], T2)) == 1 and tk.cac_ky("buoi", [], [], T2) == []
+
+
+def test_tom_tat_va_theo_ky():
+    cuoc = [_c(1, T2, 100), _c(1, T2, 200), _c(2, T2, 300, con=False), _c(3, T2, 0, kq="khong_nghe_may")]
+    s = tk.tom_tat(cuoc, 4)
+    assert (s.duoc_goi, s.so_nguoi, s.chua_goi, s.so_cuoc, s.tong_giay, s.khong_nghe) == (1, 2, 3, 3, 600, 1)
+    assert s.ti_le == 0.25 and s.binh_quan_giay == 200
+    ds = tk.theo_ky(cuoc + [_c(1, T2 - timedelta(days=1), 60)], [tk.ky_tuan(T2 - timedelta(days=7)), tk.ky_tuan(T2)], 4)
+    assert [t.so_cuoc for _k, t in ds] == [1, 3]                 # Chủ nhật thuộc tuần trước
+
+
+def test_phan_bo():
+    dem = dict(tk.phan_bo_thoi_luong([_c(1, T2, g) for g in (119, 120, 599, 600, 4000)]))
+    assert dem == {"dưới 2": 1, "2–4": 1, "4–6": 0, "6–8": 0, "8–10": 1, "trên 10": 2}
+    assert tk.theo_quan_he([_c(1, T2, 10, qh="bo"), _c(1, T2, 20), _c(1, T2, 30)]) == [("me", 2, 50), ("bo", 1, 10)]
+
+
+def test_theo_nguoi_xep_nhom():
+    qn = [{"id": i, "ho_ten": str(i), "ky_hieu_don_vi": "a1", "don_vi_id": 1, "lan_goi_cuoi": None} for i in range(4)]
+    cuoc = [_c(1, T2)] + [_c(2, T2)] * 3 + [_c(3, T2)] * 6       # bình quân 2,5
+    ds = tk.theo_nguoi(qn, cuoc)
+    assert [n.nhom for n in ds] == ["chua", "it", "vua", "nhieu"]
+    assert tk.phan_bo_so_cuoc(ds) == [("0", 1), ("1", 1), ("2", 0), ("3", 1), ("4", 0), ("5+", 1)]
+
+
+def test_dong_don_vi(kho):
+    c = kho.dai_doi()["id"]
+    b1 = kho.them_don_vi("Trung đội 1", "b1", "trung_doi", c)
+    a1, a2 = (kho.them_don_vi(f"Tiểu đội {i}", f"a{i}", "tieu_doi", b1) for i in (1, 2))
+    kho.luu_quan_nhan({"ho_ten": "bt", "don_vi_id": b1})
+    cay = kho.cay_don_vi()
+    assert [(d.id, d.don_vi) for d in tk.dong_don_vi(cay, None)] == [(b1, {b1, a1, a2})]
+    assert [(d.ten, d.don_vi) for d in tk.dong_don_vi(cay, b1)] == [
+        ("Trực thuộc b1", {b1}), ("Tiểu đội 1", {a1}), ("Tiểu đội 2", {a2})]
+    assert [d.dang_chon for d in tk.dong_don_vi(cay, a2)] == [False, False, True]   # so với tiểu đội cùng cấp
+
+
+def test_man_thong_ke(kho):
+    from quanlygoidien.ung_dung import tao_app
+    app = tao_app(["kiem-thu"])
+    from quanlygoidien.du_lieu import du_lieu_mau
+    from quanlygoidien.giao_dien.man_hinh.thong_ke import DO, ManHinhThongKe
+    man = ManHinhThongKe(kho)
+    man.resize(1100, 800)
+    man.show()
+    man.lam_moi()                                                 # sổ trống không lỗi
+    man.loai.nut["buoi"].click()
+    assert man.noi_dung.isHidden() and not man.trong.isHidden()
+
+    du_lieu_mau.nap(kho, date.today())
+    man.lam_moi()
+    app.processEvents()
+    buoi = kho.buoi_goi_gan_day(1)[0]
+    assert man.s_nguoi.so.text() == f"{buoi['so_nguoi']}/{kho.dem_quan_nhan()}"
+    assert man.s_cuoc.so.text() == str(buoi["so_cuoc"])
+    tong = kho._kn.execute("SELECT COUNT(*) FROM cuoc_goi WHERE ket_qua = 'da_goi'").fetchone()[0]
+    man.loai.nut["tat_ca"].click()
+    assert man.s_cuoc.so.text() == str(tong)
+    assert sum(m.gia_tri for m in man.b_quan_he.muc) == tong == sum(m.gia_tri for m in man.b_dai.muc)
+    assert sum(m.gia_tri for m in man.b_so_cuoc.muc) == kho.dem_quan_nhan() == sum(m.toi_da for m in man.b_don_vi.muc)
+    man.o_do.setCurrentIndex(1)
+    assert man.b_buoi.muc[-1].gia_tri == buoi["so_cuoc"] and len(DO) == 3
+
+    man.b_tuan.bam.emit(0)                                        # bấm cột tuần → xem đúng tuần đó
+    assert man.loai.dang() == "tuan" and man._ky_dang().tu == man._ve_tuan[0].tu
+    ma = next(m.ma for m in man.b_don_vi.muc if m.nhan == "Trung đội 2")
+    man.b_don_vi.bam.emit(ma)
+    assert man.o_don_vi.currentData() == ma and man.s_nguoi.so.text().endswith("/28")
+    for b in man.nhom.nut.values():
+        b.click()
+    app.processEvents()
+    man.close()
+
+
+def test_cuoc_dang_goi_khong_tinh(kho):
+    q = kho.luu_quan_nhan({"ho_ten": "A", "don_vi_id": kho.dai_doi()["id"]}, [{"quan_he": "me", "so_dien_thoai": "0900000001"}])
+    b = kho.tao_buoi_goi({"ten": "T", "ngay": T2, "gio_bat_dau": "19:00", "phut_toan_buoi": 60, "phut_moi_cuoc": 5})
+    kho.dat_so_may(b, 1)
+    luc = datetime(2026, 12, 21, 19, 0)
+    c = kho.bat_dau_goi(b, 1, q, kho.danh_ba(q)[0]["id"], luc=luc)
+    assert kho.cuoc_goi_thong_ke() == []
+    kho.ket_thuc_goi(c, luc=luc + timedelta(seconds=90))
+    assert [(x.giay, x.ngay, x.buoi_id) for x in kho.cuoc_goi_thong_ke()] == [(90, T2, b)]

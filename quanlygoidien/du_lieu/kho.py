@@ -1,7 +1,7 @@
 """``Kho``: điểm truy cập dữ liệu duy nhất. Mọi câu SQL nằm trong ``du_lieu/``, giao diện không viết SQL.
 
 Ghép từ các phần: ``kho_co_so`` (kết nối, giao dịch, thông tin, nhật ký), ``kho_don_vi``, ``kho_quan_nhan``,
-``kho_buoi_goi``.
+``kho_buoi_goi``, ``kho_thong_ke``.
 """
 
 from __future__ import annotations
@@ -12,10 +12,11 @@ from pathlib import Path
 from quanlygoidien.du_lieu.kho_buoi_goi import KhoBuoiGoi
 from quanlygoidien.du_lieu.kho_don_vi import KhoDonVi
 from quanlygoidien.du_lieu.kho_quan_nhan import KhoQuanNhan
+from quanlygoidien.du_lieu.kho_thong_ke import KhoThongKe
 from quanlygoidien.nghiep_vu.thoi_gian import tuan_chua
 
 
-class Kho(KhoBuoiGoi, KhoQuanNhan, KhoDonVi):
+class Kho(KhoThongKe, KhoBuoiGoi, KhoQuanNhan, KhoDonVi):
     def __init__(self, duong_dan: Path | str):
         super().__init__(duong_dan)
         self.dai_doi()  # lần chạy đầu: tạo đại đội gốc

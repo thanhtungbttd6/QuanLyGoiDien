@@ -17,19 +17,6 @@ class ManHinhLichSu(ManHinhSapCo):
     ]
 
 
-class ManHinhThongKe(ManHinhSapCo):
-    TIEU_DE = "Thống kê"
-    MO_TA = "Số liệu gọi điện theo ngày, tuần, tháng."
-    BUOC = 4
-    BIEU_TUONG = "chart-column"
-    CHUC_NANG = [
-        "Ai chưa được gọi trong ngày / tuần / tháng; bao nhiêu ngày chưa gọi.",
-        "Ai gọi ít, ai gọi nhiều; số cuộc và tổng thời gian gọi mỗi tuần.",
-        "Gọi cho ai nhiều nhất (theo quan hệ, theo số điện thoại).",
-        "So sánh giữa các đơn vị; biểu đồ diễn biến theo tuần.",
-    ]
-
-
 class ManHinhCaiDat(ManHinhSapCo):
     TIEU_DE = "Cài đặt"
     MO_TA = "Thông tin đơn vị, quy định gọi điện, sao lưu dữ liệu."

@@ -7,7 +7,7 @@ Mỗi bước là một pull request chạy được ngay. Đánh dấu ✅ khi 
 | 1 | **Nền tảng**: README, CLAUDE.md, tài liệu; lược đồ CSDL; hệ thiết kế "Ngà & Cam", phông chữ, biểu tượng; cửa sổ chính với 7 phân hệ; màn Tổng quan khung; kiểm thử, công cụ chụp giao diện | ✅ |
 | 2 | **Đơn vị & quân nhân**: màn chào; cây đơn vị; danh sách quân nhân (STT, Họ tên + nhắc thời gian gọi bình quân, CB, CV, ĐV, sửa / xoá bằng biểu tượng); hồ sơ + danh bạ người thân; nhập Excel thông minh; hộp thoại, thông báo, hiệu ứng, âm thanh; dữ liệu mẫu tên giả (`--du-lieu-mau`) | ✅ |
 | 3 | **Buổi gọi**: tạo buổi (tên, thời gian toàn buổi, mỗi cuộc), tối đa 8 máy, chọn chiến sĩ và người thân (thêm mới tại chỗ), đếm ngược / bấm giờ có báo hết giờ, bảng theo dõi so buổi trước và tuần | ✅ |
-| 4 | **Lịch sử & thống kê**: tra cứu lịch sử; thống kê ngày / tuần / tháng (chưa gọi, gọi ít / nhiều, gọi cho ai, thời gian); biểu đồ; Tổng quan đầy đủ | ⬜ |
+| 4 | **Thống kê** ✅: theo buổi / tuần / tháng / toàn bộ, theo đơn vị; biểu đồ; bảng chưa gọi, gọi ít, gọi nhiều. **Lịch sử** ⬜: tra cứu từng cuộc gọi | Một phần |
 | 5 | **Báo cáo & cài đặt**: xuất Excel / Word, cài đặt ngưỡng, sao lưu / khôi phục, đăng nhập | ⬜ |
 | 6 | **Đóng gói**: file .exe (PyInstaller) qua GitHub Actions, hướng dẫn sử dụng | ⬜ |
 
@@ -46,3 +46,11 @@ Mỗi bước là một pull request chạy được ngay. Đánh dấu ✅ khi 
 - **Buổi trước** = buổi đã kết thúc gần nhất có ít nhất một cuộc gọi. Tổng quan thêm thẻ "Chưa được gọi buổi trước".
 - Lược đồ 2: thêm `buoi_goi.so_may`, `cuoc_goi.may` (tự nâng cấp dữ liệu cũ).
 - Chưa làm: danh sách dự kiến (`buoi_goi_du_kien`), cuộc gọi ngoài buổi, giọng đọc báo hết giờ.
+
+## Bước 4 – thống kê, đã làm
+
+- `nghiep_vu/thong_ke_ky.py` (thuần Python) gộp số liệu; `du_lieu/kho_thong_ke.py` chỉ lấy cuộc gọi; màn
+  `man_hinh/thong_ke.py`; biểu đồ tự vẽ `giao_dien/bieu_do.py` (không thêm thư viện).
+- Một hàng bộ lọc (kỳ, số đo biểu đồ, đơn vị) áp dụng cho cả trang. Bấm cột buổi / tuần hay dòng đơn vị để xem riêng.
+- Tỷ lệ được gọi tính trên quân số đang công tác hiện nay. Đơn vị của cuộc gọi cũ là đơn vị hiện tại của chiến sĩ.
+- Gọi nhiều: từ 2 cuộc và gấp rưỡi bình quân của kỳ. Gọi ít: có gọi, không quá nửa bình quân.

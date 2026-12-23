@@ -35,6 +35,7 @@ class Mau:
     XANH_DAM = "#3B6A52"
     XANH_NHAT = "#E7F0EA"    # nền thanh điều hướng, chip thông tin
     XANH_VUA = "#CFE2D6"     # viền / thanh biểu đồ phụ
+    XANH_BIEU_DO = "#8FB5A0"  # cột biểu đồ ngoài kỳ đang xem (cột đang xem: CAM)
 
     # 10 % – cam nhấn
     CAM = "#D97757"          # nút chính, viền ô đang nhập, đồng hồ
