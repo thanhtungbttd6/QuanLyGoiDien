@@ -158,7 +158,7 @@ class ManHinhDieuHanh(ManHinh):
         self.ds_nguoi = DanhSachNguoi([82, 82], "phone-outgoing")
         self.ds_nguoi.itemClicked.connect(lambda _o: self._goi_tu_danh_sach())
         self.ds_da = DanhSachNguoi([78, 78, 82])
-        self.ds_so = DanhSachNguoi([110], "pencil")
+        self.ds_so = DanhSachNguoi([146], "pencil")
         self.ds_so.itemClicked.connect(lambda _o: self._xem_cuoc())
         self.trong = TrangThaiTrong("circle-check", "Không có ai trong mục này", "")
         for w in (self.ds_nguoi, self.ds_da, self.ds_so, self.trong):
@@ -193,7 +193,7 @@ class ManHinhDieuHanh(ManHinh):
         for w in (self.nut_sua, self.nut_dong):
             w.setVisible(dien_ra)
         self.nut_mo_lai.setVisible(not dien_ra)
-        do_combo_don_vi(self.o_don_vi, self.kho, "Toàn đại đội", self.o_don_vi.currentData())
+        do_combo_don_vi(self.o_don_vi, self.kho, "Toàn đại đội", self.o_don_vi.currentData(), chien_si=True)
         self._bay_may()
         self._ds = self.kho.theo_doi_buoi(b["id"])
         self._so = self.kho.cuoc_goi_cua_buoi(b["id"])

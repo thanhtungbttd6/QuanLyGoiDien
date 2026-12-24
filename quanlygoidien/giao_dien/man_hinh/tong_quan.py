@@ -20,6 +20,7 @@ class ManHinhTongQuan(ManHinh):
     TIEU_DE = "Tổng quan"
     tao_buoi = Signal()
     mo_buoi = Signal(int)
+    xem_chien_si = Signal(int)
 
     def __init__(self, kho: Kho, parent=None):
         super().__init__(kho, parent)
@@ -29,7 +30,7 @@ class ManHinhTongQuan(ManHinh):
         luoi = QGridLayout()
         luoi.setHorizontalSpacing(16)
         luoi.setVerticalSpacing(16)
-        self.the_quan_so = TheChiSo("Quân số", "users", "xanh")
+        self.the_quan_so = TheChiSo("Chiến sĩ", "users", "xanh")
         self.the_cuoc_goi = TheChiSo("Cuộc gọi tuần này", "phone-call", "cam")
         self.the_buoi_truoc = TheChiSo("Chưa được gọi buổi trước", "history", "ho_phach")
         self.the_chua_goi = TheChiSo("Chưa được gọi tuần này", "phone-missed", "ho_phach")
@@ -45,7 +46,7 @@ class ManHinhTongQuan(ManHinh):
         the_buoi.noi_dung.addLayout(self.ds_buoi)
         the_buoi.noi_dung.addStretch(1)
         hang.addWidget(the_buoi, 3)
-        the_chu_y = The("Cần chú ý")
+        the_chu_y = The("Cần quan tâm")
         self.ds_chu_y = QVBoxLayout()
         self.ds_chu_y.setSpacing(4)
         the_chu_y.noi_dung.addLayout(self.ds_chu_y)
@@ -83,6 +84,7 @@ class ManHinhTongQuan(ManHinh):
         while bo_cuc.count():
             w = bo_cuc.takeAt(0).widget()
             if w:
+                w.hide()
                 w.deleteLater()
 
     def _do_buoi_goi(self) -> None:
@@ -109,13 +111,15 @@ class ManHinhTongQuan(ManHinh):
         ds = self.kho.can_chu_y(6)
         if not ds:
             self.ds_chu_y.addWidget(TrangThaiTrong(
-                "bell", "Chưa có gì cần chú ý", "Chiến sĩ lâu ngày chưa được gọi sẽ hiện ở đây."))
+                "heart-handshake", "Chưa có ai cần quan tâm", "Chiến sĩ lâu chưa gọi, gọi thưa hẳn đi hoặc có ghi chú sẽ hiện ở đây."))
             return
-        dong = [_DongDanhSach("triangle-alert" if q["danh_gia"].muc == "canh_bao" else "clock",
-                              "do" if q["danh_gia"].muc == "canh_bao" else "ho_phach",
-                              q["ho_ten"], q["ky_hieu_don_vi"], q["danh_gia"].chu.split(" · ")[0])
+        dong = [_DongDanhSach("triangle-alert" if q["muc_quan_tam"] == "canh_bao" else "clock",
+                              "do" if q["muc_quan_tam"] == "canh_bao" else "ho_phach",
+                              q["ho_ten"], f"{q['ky_hieu_don_vi']} · {q['dau_hieu'][0].ngan}", "")
                 for q in ds]
-        for d in dong:
+        for d, q in zip(dong, ds):
+            d.setCursor(Qt.CursorShape.PointingHandCursor)
+            d.bam.connect(lambda ma=q["id"]: self.xem_chien_si.emit(ma))
             self.ds_chu_y.addWidget(d)
         hieu_ung.hien_lan_luot(dong, 260, 50)
 
@@ -143,15 +147,15 @@ class _DongDanhSach(QFrame):
         cot = QVBoxLayout()
         cot.setSpacing(0)
         t = QLabel(tieu_de)
-        t.setFont(phong(14, QFont.Weight.DemiBold))
+        t.setFont(phong(15, QFont.Weight.Bold))
         cot.addWidget(t)
         p = QLabel(phu)
-        p.setFont(phong(12))
+        p.setFont(phong(13))
         p.setStyleSheet(f"color: {M.CHU_PHU};")
         cot.addWidget(p)
         h.addLayout(cot, 1)
         r = QLabel(phai)
-        r.setFont(phong(12.5, QFont.Weight.DemiBold))
+        r.setFont(phong(13, QFont.Weight.DemiBold))
         r.setStyleSheet(f"color: {mau};")
         h.addWidget(r)
 

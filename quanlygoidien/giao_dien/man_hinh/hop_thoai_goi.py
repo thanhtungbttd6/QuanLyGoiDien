@@ -128,7 +128,7 @@ class HopThoaiChonGoi(HopThoai):
         self.o_don_vi = QComboBox()
         self.o_don_vi.setMinimumWidth(100)
         self.o_don_vi.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
-        do_combo_don_vi(self.o_don_vi, self.kho, "Toàn đại đội")
+        do_combo_don_vi(self.o_don_vi, self.kho, "Toàn đại đội", chien_si=True)
         self.o_don_vi.currentIndexChanged.connect(self._loc)
         loc.addWidget(self.o_don_vi, 4)
         cot.addLayout(loc)

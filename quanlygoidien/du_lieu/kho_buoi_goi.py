@@ -4,17 +4,19 @@ from __future__ import annotations
 
 from datetime import date, datetime, timedelta
 
-from quanlygoidien.du_lieu.kho_co_so import KhoCoSo
+from quanlygoidien.du_lieu.kho_co_so import LA_CHIEN_SI, KhoCoSo
 from quanlygoidien.nghiep_vu import buoi_goi as quy_tac
 from quanlygoidien.nghiep_vu.danh_muc import CHE_DO_DEM
-from quanlygoidien.nghiep_vu.quan_nhan import kiem_tra_nguoi_than
+from quanlygoidien.nghiep_vu.quan_nhan import kiem_tra_nguoi_than, la_chien_si
 from quanlygoidien.nghiep_vu.thoi_gian import tuan_chua
 
 _SQL_BUOI = (
     "SELECT b.*, COUNT(c.id) AS so_cuoc, COUNT(DISTINCT c.quan_nhan_id) AS so_nguoi,"
     " COALESCE(SUM(c.thoi_luong), 0) AS tong_giay"
     " FROM buoi_goi b LEFT JOIN cuoc_goi c ON c.buoi_goi_id = b.id AND c.ket_qua = 'da_goi'"
+    f" AND c.quan_nhan_id IN {LA_CHIEN_SI}"
 )
+GHI_CHU_TREO = "Phần mềm tắt giữa cuộc gọi, thời lượng ước tính"
 
 
 def _iso(luc: datetime | None) -> str:
@@ -48,12 +50,13 @@ class KhoBuoiGoi(KhoCoSo):
         return dict(d) if d else None
 
     def chua_goi_buoi_truoc(self) -> dict | None:
-        """Số người đang công tác không được gọi ở buổi đã kết thúc gần nhất; None nếu chưa có buổi nào."""
+        """Số chiến sĩ đang công tác không được gọi ở buổi đã kết thúc gần nhất; None nếu chưa có buổi nào."""
         buoi = self.buoi_truoc()
         if not buoi:
             return None
         chua = self._kn.execute(
-            "SELECT COUNT(*) FROM quan_nhan q WHERE q.trang_thai = 'dang_cong_tac' AND NOT EXISTS (SELECT 1"
+            "SELECT COUNT(*) FROM quan_nhan q WHERE q.trang_thai = 'dang_cong_tac'"
+            " AND la_chien_si(q.cap_bac, q.chuc_vu) AND NOT EXISTS (SELECT 1"
             " FROM cuoc_goi c WHERE c.quan_nhan_id = q.id AND c.buoi_goi_id = ? AND c.ket_qua = 'da_goi')",
             (buoi["id"],)).fetchone()[0]
         return {"buoi": buoi, "so_chua": chua}
@@ -85,6 +88,23 @@ class KhoBuoiGoi(KhoCoSo):
             kn.execute("UPDATE buoi_goi SET trang_thai = 'da_ket_thuc', ket_thuc_luc = ? WHERE id = ?",
                        (_iso(None), buoi_id))
             self._ghi_nhat_ky(kn, "ket_thuc", "buoi_goi", buoi_id)
+
+    def luu_va_dong_buoi(self, buoi_id: int, luc: datetime | None = None) -> None:
+        """Ghi mọi cuộc đang chạy tính đến lúc này rồi kết thúc buổi (khi tắt phần mềm)."""
+        for c in self.cuoc_dang_goi(buoi_id).values():
+            self.ket_thuc_goi(c["id"], "da_goi", luc)
+        self.ket_thuc_buoi(buoi_id)
+
+    def huy_buoi(self, buoi_id: int) -> int:
+        """Bỏ hẳn buổi và mọi cuộc gọi trong buổi (có nhật ký). Trả số cuộc đã bỏ."""
+        buoi = self.lay_buoi_goi(buoi_id)
+        if not buoi:
+            return 0
+        with self.giao_dich() as kn:
+            so = kn.execute("DELETE FROM cuoc_goi WHERE buoi_goi_id = ?", (buoi_id,)).rowcount
+            kn.execute("DELETE FROM buoi_goi WHERE id = ?", (buoi_id,))
+            self._ghi_nhat_ky(kn, "huy", "buoi_goi", buoi_id, f"{buoi['ten']}, {so} cuộc")
+        return so
 
     def mo_lai_buoi(self, buoi_id: int) -> None:
         dang = self.buoi_dang_dien_ra()
@@ -123,6 +143,7 @@ class KhoBuoiGoi(KhoCoSo):
         """Các cuộc đã ghi (trừ cuộc đang chạy), mới nhất trước."""
         return [dict(d) for d in self._kn.execute(
             self._SQL_CUOC + " WHERE c.buoi_goi_id = ? AND c.ket_qua <> 'dang_goi'"
+                             f" AND c.quan_nhan_id IN {LA_CHIEN_SI}"
                              " ORDER BY c.bat_dau_luc DESC, c.id DESC", (buoi_id,))]
 
     def bat_dau_goi(self, buoi_id: int, may: int, quan_nhan_id: int, nguoi_than_id: int, che_do: str = "dem_nguoc",
@@ -139,6 +160,9 @@ class KhoBuoiGoi(KhoCoSo):
                                 (quan_nhan_id,)).fetchone()
         if dang:
             raise ValueError(f"Chiến sĩ này đang gọi ở máy {dang['may']}.")
+        qn = self._kn.execute("SELECT cap_bac, chuc_vu FROM quan_nhan WHERE id = ?", (quan_nhan_id,)).fetchone()
+        if not qn or not la_chien_si(qn["cap_bac"], qn["chuc_vu"]):
+            raise ValueError("Buổi gọi chỉ tổ chức cho chiến sĩ.")
         nt = self._kn.execute("SELECT * FROM nguoi_than WHERE id = ? AND quan_nhan_id = ?",
                               (nguoi_than_id, quan_nhan_id)).fetchone()
         if not nt:
@@ -193,8 +217,8 @@ class KhoBuoiGoi(KhoCoSo):
         with self.giao_dich() as kn:
             return kn.execute(
                 "UPDATE cuoc_goi SET ket_qua = 'da_goi', thoi_luong = COALESCE(thoi_luong_cho_phep, 0),"
-                " ghi_chu = 'Phần mềm tắt giữa cuộc gọi, thời lượng ước tính'"
-                " WHERE ket_qua = 'dang_goi' AND bat_dau_luc < ?", (moc,)).rowcount
+                " ghi_chu = CASE ghi_chu WHEN '' THEN ? ELSE ghi_chu END"
+                " WHERE ket_qua = 'dang_goi' AND bat_dau_luc < ?", (GHI_CHU_TREO, moc)).rowcount
 
     # ---------- người thân ----------
     def them_nguoi_than(self, quan_nhan_id: int, nguoi_than: dict) -> int:
@@ -222,7 +246,7 @@ class KhoBuoiGoi(KhoCoSo):
 
     # ---------- theo dõi ----------
     def theo_doi_buoi(self, buoi_id: int, hom_nay: date | None = None) -> list[dict]:
-        """Mỗi quân nhân đang công tác, người cần ưu tiên trước (lâu chưa gọi nhất). Thêm vào dòng của
+        """Mỗi chiến sĩ đang công tác, người cần ưu tiên trước (lâu chưa gọi nhất). Thêm vào dòng của
         ``danh_sach_quan_nhan``: ``buoi_nay`` / ``buoi_truoc`` / ``tuan`` = (số cuộc, tổng giây), ``may`` (đang gọi ở
         máy nào), ``goi_nhieu``."""
         buoi = self.lay_buoi_goi(buoi_id)
@@ -238,7 +262,7 @@ class KhoBuoiGoi(KhoCoSo):
         cu = gop("buoi_goi_id = ?", truoc["id"]) if truoc else {}
         tuan = gop("bat_dau_luc BETWEEN ? AND ?", dau.isoformat(), cuoi.isoformat() + "T23:59:59")
         may = {c["quan_nhan_id"]: m for m, c in self.cuoc_dang_goi(buoi_id).items()}
-        ds = self.danh_sach_quan_nhan(hom_nay=hom_nay)
+        ds = self.danh_sach_quan_nhan(hom_nay=hom_nay, chi_chien_si=True)
         tb = sum(tuan.get(q["id"], (0, 0))[0] for q in ds) / len(ds) if ds else 0
         for q in ds:
             q["buoi_nay"], q["buoi_truoc"] = nay.get(q["id"], (0, 0)), cu.get(q["id"], (0, 0))

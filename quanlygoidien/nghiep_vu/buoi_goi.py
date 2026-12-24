@@ -10,6 +10,7 @@ from quanlygoidien.nghiep_vu.van_ban import gop_khoang_trang
 
 SO_MAY_TOI_DA = 8
 PHUT_TOAN_BUOI_MAC_DINH = 60
+PHUT_MOI_CUOC_MAC_DINH = 5
 PHUT_TOAN_BUOI_TOI_DA = 6 * 60
 PHUT_MOI_CUOC_TOI_DA = 60
 GIAY_SAP_HET = 30             # còn từng này giây thì thẻ máy chuyển hổ phách

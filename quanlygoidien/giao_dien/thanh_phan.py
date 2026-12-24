@@ -6,7 +6,7 @@ from PySide6.QtCore import QRectF, QSize, Qt, Signal
 from PySide6.QtGui import QFont, QPainter, QPainterPath
 from PySide6.QtWidgets import (
     QAbstractButton, QAbstractItemView, QFrame, QHBoxLayout, QHeaderView, QLabel, QPushButton, QSizePolicy,
-    QTableWidget, QVBoxLayout, QWidget,
+    QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
 from quanlygoidien.giao_dien import bieu_tuong
@@ -224,10 +224,24 @@ class TrangThaiTrong(QWidget):
             cot.addWidget(b, 0, Qt.AlignmentFlag.AlignHCenter)
 
 
+def o_bang(chu: object, dam: bool = False, phai: bool = False, mau: str | None = None) -> QTableWidgetItem:
+    """Ô chữ của bảng. ``dam``: cột chính (tên, tên buổi); ``phai``: cột số căn phải."""
+    o = QTableWidgetItem(str(chu))
+    if dam:
+        o.setFont(phong(15, QFont.Weight.Bold))
+    if phai:
+        o.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+    if mau:
+        o.setForeground(M.q(mau))
+    return o
+
+
 def tao_bang(tieu_de_cot: list[str], cot_gian: int | None = None) -> QTableWidget:
     """Bảng chuẩn: không kẻ ô, chọn cả dòng, tiêu đề cột căn trái nền xanh nhạt, dòng cao 40 px."""
     bang = QTableWidget(0, len(tieu_de_cot))
     bang.setHorizontalHeaderLabels(tieu_de_cot)
+    bang.setFont(phong(14))
+    bang.horizontalHeader().setFont(phong(14, QFont.Weight.Bold))
     bang.setShowGrid(False)
     bang.verticalHeader().hide()
     bang.verticalHeader().setDefaultSectionSize(40)

@@ -71,8 +71,9 @@ def nap_phong_chu() -> None:
         QFontDatabase.addApplicationFont(str(tep))
 
 
-def phong(co: float = 14, dam: QFont.Weight = QFont.Weight.Normal, ho: str = PHONG_CHU,
+def phong(co: float = 14, dam: QFont.Weight = QFont.Weight.Medium, ho: str = PHONG_CHU,
           gian: float = 0.0) -> QFont:
+    """Chữ thường mặc định đậm vừa (Medium): nét Regular quá mảnh trên màn hình Windows."""
     f = QFont(ho)
     f.setPixelSize(round(co))
     f.setWeight(dam)
@@ -115,6 +116,9 @@ QPushButton[kieu="chinh"] {{ background: {M.CAM}; color: white; border: 1px soli
 QPushButton[kieu="chinh"]:hover {{ background: {M.CAM_DAM}; border-color: {M.CAM_DAM}; color: white; }}
 QPushButton[kieu="phu"] {{ background: {M.XANH_NHAT}; color: {M.XANH_DAM}; border: 1px solid {M.XANH_VUA}; }}
 QPushButton[kieu="phu"]:hover {{ background: {M.XANH_VUA}; color: {M.XANH_DAM}; }}
+QPushButton[kieu="chinh"]:disabled, QPushButton[kieu="phu"]:disabled {{
+    color: {M.CHU_MO}; background: {M.NEN_PHU}; border-color: {M.VIEN};
+}}
 QPushButton[kieu="nhe"] {{ background: transparent; border: 1px solid transparent; color: {M.CHU_PHU}; }}
 QPushButton[kieu="nhe"]:hover {{ background: {M.CAM_NHAT_2}; color: {M.CAM_DAM}; }}
 QPushButton[kieu="nguy_hiem"] {{ background: {M.DO}; color: white; border: 1px solid {M.DO}; }}
@@ -169,7 +173,11 @@ QCheckBox::indicator:checked, QRadioButton::indicator:checked {{
 QCheckBox::indicator:checked {{ image: url("{_BT}/check-cam.svg"); }}
 QRadioButton::indicator:checked {{ image: url("{_BT}/cham-cam.svg"); }}
 
-/* ---------- bảng / danh sách ---------- */
+/* ---------- bảng / danh sách ----------
+   Ghi rõ phông: Windows gán phông riêng của hệ thống cho bảng, danh sách, ô chọn xổ xuống. */
+QAbstractItemView, QHeaderView, QHeaderView::section, QComboBox, QComboBox QAbstractItemView {{
+    font-family: "{PHONG_CHU}"; font-size: 14px; font-weight: 500;
+}}
 QTableView, QTableWidget, QListView, QListWidget, QTreeView, QTreeWidget {{
     background: {M.THE}; border: 1px solid {M.VIEN}; border-radius: {BO_GOC}px;
     gridline-color: transparent; alternate-background-color: #FCFBF8;
@@ -185,7 +193,7 @@ QTableView::item:selected, QTableWidget::item:selected, QListView::item:selected
 QHeaderView {{ background: transparent; border: none; }}
 QHeaderView::section {{
     background: {M.XANH_NHAT}; color: {M.XANH_DAM};
-    font-weight: 600; border: none; border-bottom: 1px solid {M.XANH_VUA};
+    font-weight: 700; border: none; border-bottom: 1px solid {M.XANH_VUA};
     padding: 9px 10px;
 }}
 QHeaderView::section:first {{ border-top-left-radius: {BO_GOC}px; }}

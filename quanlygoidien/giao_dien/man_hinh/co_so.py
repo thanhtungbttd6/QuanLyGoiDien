@@ -1,14 +1,11 @@
-"""Lớp nền cho màn hình và màn "sắp có" dùng cho phân hệ chưa làm."""
+"""Lớp nền cho màn hình và ô chọn đơn vị dùng chung."""
 
 from __future__ import annotations
 
-from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QScrollArea, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QScrollArea, QVBoxLayout, QWidget
 
 from quanlygoidien.du_lieu.kho import Kho
-from quanlygoidien.giao_dien import bieu_tuong
-from quanlygoidien.giao_dien.chu_de import M, phong
-from quanlygoidien.giao_dien.thanh_phan import Chip, The, TieuDeTrang, TrangThaiTrong
+from quanlygoidien.giao_dien.thanh_phan import TieuDeTrang
 
 
 class ManHinh(QWidget):
@@ -38,54 +35,17 @@ class ManHinh(QWidget):
         """Nạp lại dữ liệu khi màn được mở."""
 
 
-class ManHinhSapCo(ManHinh):
-    """Phân hệ chưa làm: nói rõ sẽ làm ở bước nào và gồm những gì."""
-
-    BUOC = 2
-    CHUC_NANG: list[str] = []
-    BIEU_TUONG = "inbox"
-
-    def __init__(self, kho: Kho, parent: QWidget | None = None):
-        super().__init__(kho, parent)
-        self.tieu_de.them_nut(Chip(f"Bước {self.BUOC}", "cam"))
-        the = The()
-        the.noi_dung.addWidget(TrangThaiTrong(
-            self.BIEU_TUONG, "Phân hệ đang được xây dựng",
-            f"Phần này sẽ làm ở bước {self.BUOC} theo kế hoạch. Các chức năng dự kiến:",
-        ))
-        danh_sach = QVBoxLayout()
-        danh_sach.setSpacing(8)
-        for cn in self.CHUC_NANG:
-            hang = QHBoxLayout()
-            hang.setSpacing(10)
-            dau = QLabel()
-            dau.setPixmap(bieu_tuong.anh("circle-check", M.XANH, 16))
-            hang.addWidget(dau, 0, Qt.AlignmentFlag.AlignTop)
-            chu = QLabel(cn)
-            chu.setWordWrap(True)
-            chu.setFont(phong(13.5))
-            hang.addWidget(chu, 1)
-            danh_sach.addLayout(hang)
-        khung = QWidget()
-        khung.setLayout(danh_sach)
-        khung.setFixedWidth(560)  # rộng cố định: nhãn xuống dòng tính đúng chiều cao
-        giua = QHBoxLayout()
-        giua.addStretch(1)
-        giua.addWidget(khung)
-        giua.addStretch(1)
-        the.noi_dung.addLayout(giua)
-        the.noi_dung.addSpacing(16)
-        self.than.addWidget(the)
-        self.than.addStretch(1)
-
-
-def do_combo_don_vi(o, kho: Kho, dong_dau: str | None = None, chon: int | None = None) -> None:
-    """Đổ cây đơn vị vào ``QComboBox`` (thụt lề theo cấp, dữ liệu = id). ``dong_dau``: dòng đầu dữ liệu None."""
+def do_combo_don_vi(o, kho: Kho, dong_dau: str | None = None, chon: int | None = None,
+                    chien_si: bool = False) -> None:
+    """Đổ cây đơn vị vào ``QComboBox`` (thụt lề theo cấp, dữ liệu = id). ``dong_dau``: dòng đầu dữ liệu None.
+    ``chien_si``: bỏ đơn vị không có chiến sĩ (Ban chỉ huy)."""
     o.blockSignals(True)
     o.clear()
     if dong_dau:
         o.addItem(dong_dau, None)
     for d in kho.cay_don_vi():
+        if chien_si and d["muc"] and not d["so_chien_si_tong"] and d["quan_so_tong"]:
+            continue
         nhan = d["ten"] if d["muc"] == 0 else f"{d['ten']}  ({d['ky_hieu_day_du']})"
         o.addItem("      " * d["muc"] + nhan, d["id"])
     if chon is not None:

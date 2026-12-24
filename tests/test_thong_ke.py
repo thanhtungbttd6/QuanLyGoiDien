@@ -71,14 +71,16 @@ def test_man_thong_ke(kho):
     du_lieu_mau.nap(kho, date.today())
     man.lam_moi()
     app.processEvents()
+    chien_si = len(kho.danh_sach_quan_nhan(chi_chien_si=True))
+    assert chien_si < kho.dem_quan_nhan()
     buoi = kho.buoi_goi_gan_day(1)[0]
-    assert man.s_nguoi.so.text() == f"{buoi['so_nguoi']}/{kho.dem_quan_nhan()}"
+    assert man.s_nguoi.so.text() == f"{buoi['so_nguoi']}/{chien_si}"
     assert man.s_cuoc.so.text() == str(buoi["so_cuoc"])
     tong = kho._kn.execute("SELECT COUNT(*) FROM cuoc_goi WHERE ket_qua = 'da_goi'").fetchone()[0]
     man.loai.nut["tat_ca"].click()
     assert man.s_cuoc.so.text() == str(tong)
     assert sum(m.gia_tri for m in man.b_quan_he.muc) == tong == sum(m.gia_tri for m in man.b_dai.muc)
-    assert sum(m.gia_tri for m in man.b_so_cuoc.muc) == kho.dem_quan_nhan() == sum(m.toi_da for m in man.b_don_vi.muc)
+    assert sum(m.gia_tri for m in man.b_so_cuoc.muc) == chien_si == sum(m.toi_da for m in man.b_don_vi.muc)
     man.o_do.setCurrentIndex(1)
     assert man.b_buoi.muc[-1].gia_tri == buoi["so_cuoc"] and len(DO) == 3
 
@@ -86,7 +88,7 @@ def test_man_thong_ke(kho):
     assert man.loai.dang() == "tuan" and man._ky_dang().tu == man._ve_tuan[0].tu
     ma = next(m.ma for m in man.b_don_vi.muc if m.nhan == "Trung đội 2")
     man.b_don_vi.bam.emit(ma)
-    assert man.o_don_vi.currentData() == ma and man.s_nguoi.so.text().endswith("/28")
+    assert man.o_don_vi.currentData() == ma and man.s_nguoi.so.text().endswith("/12")
     for b in man.nhom.nut.values():
         b.click()
     app.processEvents()

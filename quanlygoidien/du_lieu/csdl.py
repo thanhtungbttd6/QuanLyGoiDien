@@ -8,6 +8,8 @@ from __future__ import annotations
 import sqlite3
 from pathlib import Path
 
+from quanlygoidien.nghiep_vu.quan_nhan import la_chien_si
+
 PHIEN_BAN_LUOC_DO = 2
 
 LUOC_DO = """
@@ -141,6 +143,13 @@ def mo(duong_dan: Path | str) -> sqlite3.Connection:
     """Mở (và khởi tạo nếu cần) CSDL."""
     ket_noi = sqlite3.connect(str(duong_dan))
     ket_noi.row_factory = sqlite3.Row
+    ket_noi.create_function("la_chien_si", 2, la_chien_si, deterministic=True)
+    chuan_bi(ket_noi)
+    return ket_noi
+
+
+def chuan_bi(ket_noi: sqlite3.Connection) -> None:
+    """Tạo bảng còn thiếu và nâng cấp; gọi khi mở sổ và sau khi khôi phục bản sao lưu."""
     ket_noi.execute("PRAGMA foreign_keys = ON")
     ket_noi.execute("PRAGMA journal_mode = WAL")
     ket_noi.executescript(LUOC_DO)
@@ -151,7 +160,6 @@ def mo(duong_dan: Path | str) -> sqlite3.Connection:
         (str(PHIEN_BAN_LUOC_DO),),
     )
     ket_noi.commit()
-    return ket_noi
 
 
 def _nang_cap(ket_noi: sqlite3.Connection) -> None:

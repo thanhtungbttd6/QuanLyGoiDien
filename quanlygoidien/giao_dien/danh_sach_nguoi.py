@@ -28,7 +28,7 @@ class Dong:
 
 
 class _Ve(QStyledItemDelegate):
-    CAO = 54
+    CAO = 56
 
     def __init__(self, cha, rong_cot: list[int], bieu_tuong_cuoi: str | None):
         super().__init__(cha)
@@ -61,17 +61,17 @@ class _Ve(QStyledItemDelegate):
             phai -= rong
             mau = M.q(TONG["mo" if d.mo else tong])
             p.setPen(mau)
-            p.setFont(phong(13, QFont.Weight.DemiBold))
+            p.setFont(phong(14, QFont.Weight.DemiBold))
             o_tren = QRectF(phai, tren.y(), rong - 6, 20) if b else QRectF(phai, khung.top(), rong - 6, khung.height())
             p.drawText(o_tren, can | Qt.AlignmentFlag.AlignLeft, a)
             if b:
                 p.setPen(M.q(M.CHU_PHU))
-                p.setFont(phong(11.5))
+                p.setFont(phong(12))
                 p.drawText(QRectF(phai, duoi.y(), rong - 6, 18), can | Qt.AlignmentFlag.AlignLeft, b)
         trai = khung.left() + 14
         rong = phai - trai - 8
-        for chu, y, cao, f, mau in ((d.chinh, tren.y(), 20, phong(14, QFont.Weight.DemiBold), M.CHU_MO if d.mo else M.CHU),
-                                    (d.phu, duoi.y(), 18, phong(12), TONG["mo" if d.mo else d.tong_phu])):
+        for chu, y, cao, f, mau in ((d.chinh, tren.y(), 20, phong(15, QFont.Weight.Bold), M.CHU_MO if d.mo else M.CHU),
+                                    (d.phu, duoi.y(), 18, phong(13), TONG["mo" if d.mo else d.tong_phu])):
             p.setFont(f)
             p.setPen(M.q(mau))
             p.drawText(QRectF(trai, y, rong, cao), can | Qt.AlignmentFlag.AlignLeft,

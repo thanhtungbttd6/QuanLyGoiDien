@@ -219,4 +219,5 @@ def test_luong_giao_dien(kho, monkeypatch):
     man.xem_lai._mo_lai()
     assert man.currentWidget() is dh and dh.dang_dien_ra
     app.processEvents()
+    kho.ket_thuc_buoi(b)
     cua_so.close()

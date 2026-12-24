@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QFont, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QButtonGroup, QFrame, QHBoxLayout, QLabel, QMainWindow, QPushButton, QStackedWidget, QVBoxLayout, QWidget,
@@ -13,11 +13,13 @@ from quanlygoidien.cau_hinh import TEN_PHAN_MEM
 from quanlygoidien.du_lieu.kho import Kho
 from quanlygoidien.giao_dien import am_thanh, bieu_tuong, hieu_ung
 from quanlygoidien.giao_dien.chu_de import M, phong, phong_tieu_de
-from quanlygoidien.giao_dien.hop_thoai import hoi_xac_nhan
-from quanlygoidien.giao_dien.man_hinh import sap_co
+from quanlygoidien.giao_dien.hop_thoai import bao_loi
+from quanlygoidien.giao_dien.man_hinh.buoi_dang_chay import HopThoaiTatPhanMem, TheBuoiDangChay
 from quanlygoidien.giao_dien.man_hinh.buoi_goi import ManHinhBuoiGoi
+from quanlygoidien.giao_dien.man_hinh.cai_dat import ManHinhCaiDat
 from quanlygoidien.giao_dien.man_hinh.chao import ManHinhChao
 from quanlygoidien.giao_dien.man_hinh.don_vi import ManHinhDonVi
+from quanlygoidien.giao_dien.man_hinh.lich_su import ManHinhLichSu
 from quanlygoidien.giao_dien.man_hinh.quan_nhan import ManHinhQuanNhan
 from quanlygoidien.giao_dien.man_hinh.thong_ke import ManHinhThongKe
 from quanlygoidien.giao_dien.man_hinh.tong_quan import ManHinhTongQuan
@@ -27,11 +29,11 @@ from quanlygoidien.giao_dien.thanh_phan import NutDieuHuong
 PHAN_HE = [
     ("tong_quan", "Tổng quan", "layout-dashboard", ManHinhTongQuan),
     ("buoi_goi", "Buổi gọi", "phone-call", ManHinhBuoiGoi),
-    ("lich_su", "Lịch sử cuộc gọi", "history", sap_co.ManHinhLichSu),
+    ("lich_su", "Lịch sử cuộc gọi", "history", ManHinhLichSu),
     ("quan_nhan", "Quân nhân", "users", ManHinhQuanNhan),
     ("don_vi", "Đơn vị", "network", ManHinhDonVi),
     ("thong_ke", "Thống kê", "chart-column", ManHinhThongKe),
-    ("cai_dat", "Cài đặt", "settings", sap_co.ManHinhCaiDat),
+    ("cai_dat", "Cài đặt", "settings", ManHinhCaiDat),
 ]
 
 
@@ -65,7 +67,19 @@ class CuaSoChinh(QMainWindow):
             self.man_hinh[ma].da_thay_doi.connect(self._cap_nhat_don_vi)
         self.man_hinh["tong_quan"].tao_buoi.connect(self._tao_buoi)
         self.man_hinh["tong_quan"].mo_buoi.connect(self._mo_buoi)
+        self.man_hinh["tong_quan"].xem_chien_si.connect(self._xem_chien_si)
+        cai_dat = self.man_hinh["cai_dat"]
+        cai_dat.da_doi_don_vi.connect(self._cap_nhat_don_vi)
+        cai_dat.da_doi_am_thanh.connect(self._ve_nut_am)
+        cai_dat.da_khoi_phuc.connect(self._sau_khoi_phuc)
         self.ma_dang_mo = ""
+        self.the_buoi = TheBuoiDangChay(self)
+        self.the_buoi.bam.connect(self._ve_buoi_dang_chay)
+        self.ngoai.currentChanged.connect(lambda _i: self._cap_nhat_the_buoi())
+        self.man_hinh["buoi_goi"].currentChanged.connect(lambda _i: self._cap_nhat_the_buoi())
+        self._nhip = QTimer(self, interval=1000)
+        self._nhip.timeout.connect(self._cap_nhat_the_buoi)
+        self._nhip.start()
         if man_chao:
             self.ngoai.setCurrentWidget(self.chao)
         else:
@@ -151,6 +165,8 @@ class CuaSoChinh(QMainWindow):
         am_thanh.dat_bat(bat)
         self.kho.dat_thong_tin("am_thanh", "1" if bat else "0")
         self._ve_nut_am()
+        if self.ma_dang_mo == "cai_dat":
+            self.man_hinh["cai_dat"].lam_moi()
         am_thanh.phat("thong_tin")
 
     def mo(self, ma: str, hieu_ung_mo: bool = True) -> None:
@@ -162,6 +178,23 @@ class CuaSoChinh(QMainWindow):
                 hieu_ung.hien_dan(man, 220)
         self.ma_dang_mo = ma
         man.lam_moi()
+        self._cap_nhat_the_buoi()
+
+    # ---------- buổi đang diễn ra ----------
+    def _cap_nhat_the_buoi(self) -> None:
+        man = self.man_hinh["buoi_goi"]
+        dang_xem = (self.ngoai.currentIndex() == 1 and self.ma_dang_mo == "buoi_goi"
+                    and man.currentWidget() is man.dieu_hanh)
+        self.the_buoi.cap_nhat(man.dieu_hanh, not dang_xem)
+
+    def _ve_buoi_dang_chay(self) -> None:
+        self.ngoai.setCurrentIndex(1)
+        self._mo_buoi(self.man_hinh["buoi_goi"].dieu_hanh.buoi["id"])
+
+    def resizeEvent(self, e):  # noqa: N802
+        super().resizeEvent(e)
+        if self.the_buoi.isVisible():
+            self.the_buoi.dat_cho()
 
     def _tao_buoi(self) -> None:
         self.mo("buoi_goi")
@@ -172,13 +205,36 @@ class CuaSoChinh(QMainWindow):
         self.mo("buoi_goi")
 
     def closeEvent(self, e):  # noqa: N802
+        """Buổi gọi chưa kết thúc: phải lưu hoặc huỷ rồi mới tắt được."""
         buoi = self.kho.buoi_dang_dien_ra() if self.isVisible() else None
-        dang = len(self.kho.cuoc_dang_goi(buoi["id"])) if buoi else 0
-        if dang and not hoi_xac_nhan(self, f"Còn {dang} máy đang gọi", "Đồng hồ vẫn tính tiếp khi mở lại phần mềm, "
-                                     "nhưng sẽ không có âm báo hết giờ.", "Đóng phần mềm", nguy_hiem=True):
+        if buoi and not self._dong_buoi_truoc_khi_tat(buoi):
             e.ignore()
             return
+        self._nhip.stop()
         super().closeEvent(e)
+
+    def _dong_buoi_truoc_khi_tat(self, buoi: dict) -> bool:
+        hop = HopThoaiTatPhanMem(self, buoi, len(self.kho.cuoc_dang_goi(buoi["id"])))
+        hop.exec()
+        try:
+            if hop.viec == "luu":
+                self.kho.luu_va_dong_buoi(buoi["id"])
+            elif hop.viec == "huy":
+                self.kho.huy_buoi(buoi["id"])
+        except ValueError as loi:
+            bao_loi(self, "Chưa đóng được buổi gọi", str(loi))
+            return False
+        return bool(hop.viec)
+
+    def _xem_chien_si(self, quan_nhan_id: int) -> None:
+        self.mo("lich_su")
+        self.man_hinh["lich_su"].xem(quan_nhan_id)
+
+    def _sau_khoi_phuc(self) -> None:
+        self.man_hinh["buoi_goi"].nap_lai()
+        am_thanh.dat_bat(self.kho.lay_thong_tin("am_thanh", "1") == "1")
+        self._ve_nut_am()
+        self._cap_nhat_don_vi()
 
     def _xem_quan_nhan_don_vi(self, don_vi_id: int) -> None:
         self.man_hinh["quan_nhan"].loc_don_vi(don_vi_id)

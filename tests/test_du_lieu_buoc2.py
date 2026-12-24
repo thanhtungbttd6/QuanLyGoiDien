@@ -88,8 +88,9 @@ def test_nhap_lo_va_bieu_mau(kho, tmp_path):
 def test_du_lieu_mau(kho):
     du_lieu_mau.nap(kho)
     so = kho.dem_quan_nhan()
-    assert so > 50
+    assert 40 <= so <= 50
     du_lieu_mau.nap(kho)                                         # lần hai không nạp chồng
     assert kho.dem_quan_nhan() == so
     assert kho.buoi_goi_gan_day(3)
-    assert all(q["danh_gia"].muc in ("chu_y", "canh_bao") for q in kho.can_chu_y(hom_nay=date.today()))
+    assert kho.can_chu_y(hom_nay=date.today())[0]["dau_hieu"][0].chu == "Chưa gọi về nhà lần nào"
+    assert all(q["la_chien_si"] for q in kho.danh_sach_quan_tam())

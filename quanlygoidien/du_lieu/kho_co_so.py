@@ -7,13 +7,25 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from quanlygoidien.du_lieu import csdl
+from quanlygoidien.nghiep_vu.thong_ke import NGUONG_CANH_BAO_NGAY, NGUONG_CHU_Y_NGAY
+
+# id các chiến sĩ (không tính cán bộ): dùng trong mọi câu đếm cuộc gọi
+LA_CHIEN_SI = "(SELECT id FROM quan_nhan WHERE la_chien_si(cap_bac, chuc_vu))"
 
 
 class KhoCoSo:
     def __init__(self, duong_dan: Path | str):
         self.duong_dan = Path(duong_dan)
         self._kn: sqlite3.Connection = csdl.mo(self.duong_dan)
-        self.nguoi_dang_dung = ""  # tên cán bộ ghi vào nhật ký (bước 5: lấy từ đăng nhập)
+        self.nap_cai_dat()
+
+    def nap_cai_dat(self) -> None:
+        self.nguoi_dang_dung = self.lay_thong_tin("can_bo_ghi_so")  # ghi vào nhật ký và từng cuộc gọi
+
+    def nguong_ngay(self) -> tuple[int, int]:
+        """(chú ý, cần gặp ngay): số ngày chưa gọi, đặt trong Cài đặt."""
+        return (int(self.lay_thong_tin("nguong_chu_y", str(NGUONG_CHU_Y_NGAY))),
+                int(self.lay_thong_tin("nguong_canh_bao", str(NGUONG_CANH_BAO_NGAY))))
 
     def dong(self) -> None:
         self._kn.close()

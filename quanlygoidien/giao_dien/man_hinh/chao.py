@@ -73,7 +73,7 @@ class ManHinhChao(QWidget):
         cot.addWidget(mo_ta)
         cot.addSpacing(26)
 
-        the_dv = QLabel(f"{ten_don_vi}   ·   {quan_so} quân nhân   ·   {dinh_dang_ngay(date.today())}")
+        the_dv = QLabel(f"{ten_don_vi}   ·   {quan_so} chiến sĩ   ·   {dinh_dang_ngay(date.today())}")
         the_dv.setFont(phong(14, QFont.Weight.DemiBold))
         the_dv.setStyleSheet(f"background: {M.XANH_NHAT}; color: {M.XANH_DAM}; border: 1px solid {M.XANH_VUA};"
                              " border-radius: 17px; padding: 7px 18px;")

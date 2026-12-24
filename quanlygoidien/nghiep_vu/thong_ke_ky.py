@@ -2,7 +2,7 @@
 
 Quy ước:
   * Số cuộc, thời gian chỉ tính cuộc ``da_goi``. Cuộc không nghe máy đếm riêng.
-  * Tỷ lệ "được gọi" tính trên quân số ĐANG công tác; người đã chuyển, ra quân vẫn góp vào số cuộc, thời gian cũ.
+  * Tỷ lệ "được gọi" tính trên số chiến sĩ ĐANG công tác (không tính cán bộ); người đã chuyển, ra quân vẫn góp vào số cuộc, thời gian cũ.
   * Đơn vị của một cuộc là đơn vị hiện tại của chiến sĩ.
 """
 
@@ -160,7 +160,7 @@ def dong_don_vi(cay: list[dict], chon: int | None) -> list[DongDonVi]:
         noi, goc = goc["id"], theo_id[goc["cha_id"]]
         con = [d for d in cay if d["cha_id"] == goc["id"]]
     ds = [DongDonVi(d["id"], d["ten"], nhanh[d["id"]], d["id"] == noi, d["id"] != noi) for d in con]
-    if goc["quan_so"]:
+    if goc["so_chien_si"]:
         ds.insert(0, DongDonVi(goc["id"], f"Trực thuộc {goc['ky_hieu']}" if con else goc["ten"], {goc["id"]}))
     return ds
 

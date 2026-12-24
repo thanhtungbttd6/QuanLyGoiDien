@@ -34,9 +34,13 @@ CAP_BAC = [
     ("qncn", "Quân nhân chuyên nghiệp", "QNCN"),
 ]
 NHAN_CAP_BAC = {ma: nhan for ma, nhan, _ in CAP_BAC}
+# Hạ sĩ quan, binh sĩ: những người được tổ chức gọi điện. Các cấp bậc còn lại là cán bộ.
+CAP_BAC_CHIEN_SI = {"binh_nhi", "binh_nhat", "ha_si", "trung_si", "thuong_si"}
 KY_HIEU_CAP_BAC = {ma: kh for ma, _, kh in CAP_BAC}
 
 # Chức vụ viết tắt theo thói quen đơn vị (giữ nguyên chữ thường).
+# Chức vụ của sĩ quan: chỉ xét khi hồ sơ không ghi cấp bậc.
+CHUC_VU_CAN_BO = {"ct", "pct", "ctv", "ctv/p", "bt"}
 CHUC_VU = ["ct", "pct", "ctv", "ctv/p", "bt", "bp", "at", "ap", "kđt", "y tá", "cs"]
 
 QUAN_HE = {

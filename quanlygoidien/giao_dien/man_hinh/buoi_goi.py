@@ -6,7 +6,7 @@ from datetime import date, datetime, timedelta
 
 from PySide6.QtCore import Qt, QTime, Signal
 from PySide6.QtWidgets import (
-    QHBoxLayout, QLabel, QLineEdit, QSpinBox, QStackedWidget, QTableWidgetItem, QTimeEdit, QVBoxLayout, QWidget,
+    QHBoxLayout, QLabel, QLineEdit, QSpinBox, QStackedWidget, QTimeEdit, QVBoxLayout, QWidget,
 )
 
 from quanlygoidien.du_lieu.kho import Kho
@@ -15,7 +15,7 @@ from quanlygoidien.giao_dien.chu_de import M, phong
 from quanlygoidien.giao_dien.hop_thoai import HopThoai, bao_loi, hoi_xac_nhan, nhan_tieu_de_truong
 from quanlygoidien.giao_dien.man_hinh.co_so import ManHinh
 from quanlygoidien.giao_dien.man_hinh.dieu_hanh import ManHinhDieuHanh
-from quanlygoidien.giao_dien.thanh_phan import Chip, NutBieuTuong, The, TrangThaiTrong, nut, tao_bang
+from quanlygoidien.giao_dien.thanh_phan import Chip, NutBieuTuong, The, TrangThaiTrong, nut, o_bang, tao_bang
 from quanlygoidien.nghiep_vu import buoi_goi as quy_tac
 from quanlygoidien.nghiep_vu.danh_muc import TRANG_THAI_BUOI_GOI
 from quanlygoidien.nghiep_vu.thoi_gian import dinh_dang_ngay, dinh_dang_thoi_luong_chu
@@ -32,7 +32,8 @@ class HopThoaiBuoiGoi(HopThoai):
         self.ngay: date = dau.date()
         phut = int((cuoi - dau).total_seconds() // 60) if buoi else int(
             kho.lay_thong_tin("phut_toan_buoi", str(quy_tac.PHUT_TOAN_BUOI_MAC_DINH)))
-        moi_cuoc = buoi["thoi_luong_cho_phep"] // 60 if buoi else int(kho.lay_thong_tin("phut_moi_cuoc", "5"))
+        moi_cuoc = buoi["thoi_luong_cho_phep"] // 60 if buoi else int(
+            kho.lay_thong_tin("phut_moi_cuoc", str(quy_tac.PHUT_MOI_CUOC_MAC_DINH)))
 
         self.than.addWidget(nhan_tieu_de_truong("Tên buổi gọi"))
         self.o_ten = QLineEdit(buoi["ten"] if buoi else quy_tac.goi_y_ten(luc))
@@ -107,8 +108,6 @@ class HopThoaiBuoiGoi(HopThoai):
         except ValueError as loi:
             bao_loi(self, "Chưa lưu được buổi gọi", str(loi))
             return
-        self.kho.dat_thong_tin("phut_toan_buoi", str(self.o_toan.value()))
-        self.kho.dat_thong_tin("phut_moi_cuoc", str(self.o_moi.value()))
         self.accept()
 
 
@@ -123,11 +122,13 @@ class ManHinhDanhSachBuoi(ManHinh):
         super().__init__(kho, parent)
         self.tieu_de.them_nut(nut("Tạo buổi gọi", "chinh", "plus")).clicked.connect(self.tao)
         self.the = The(le=16)
-        self.bang = tao_bang(["Buổi gọi", "Trạng thái", "Đã gọi", "Số cuộc", "Tổng thời gian", ""], cot_gian=0)
+        self.bang = tao_bang(["Buổi gọi", "Thời gian", "Trạng thái", "Đã gọi", "Số cuộc", "Tổng thời gian", ""],
+                             cot_gian=0)
         self.bang.verticalHeader().setDefaultSectionSize(48)
-        for i, rong in ((1, 150), (2, 110), (3, 100), (4, 170), (5, 90)):
+        for i, rong in ((1, 290), (2, 140), (3, 100), (4, 90), (5, 150), (6, 60)):
             self.bang.setColumnWidth(i, rong)
         self.bang.setMinimumHeight(480)
+        self.bang.setWordWrap(False)
         self.bang.cellClicked.connect(lambda r, _c: self.mo.emit(self._ds[r]["id"]))
         self.trong = TrangThaiTrong("calendar-days", "Chưa có buổi gọi nào",
                                     "Tạo buổi đầu tiên: đặt tên, thời gian toàn buổi, rồi thêm các máy điện thoại.",
@@ -146,22 +147,22 @@ class ManHinhDanhSachBuoi(ManHinh):
         for r, b in enumerate(self._ds):
             dau, cuoi = quy_tac.khung_gio(b)
             for c, chu in enumerate((
-                    f"{b['ten']}   ·   {dinh_dang_ngay(dau.date())}, {dau:%H:%M} – {cuoi:%H:%M}", "",
+                    b["ten"], f"{dinh_dang_ngay(dau.date())}, {dau:%H:%M} – {cuoi:%H:%M}", "",
                     f"{b['so_nguoi']} người", str(b["so_cuoc"]), dinh_dang_thoi_luong_chu(b["tong_giay"]), "")):
-                self.bang.setItem(r, c, QTableWidgetItem(chu))
+                self.bang.setItem(r, c, o_bang(chu, dam=c == 0))
             o = QWidget()
             h = QHBoxLayout(o)
             h.setContentsMargins(8, 0, 8, 0)
             h.addWidget(Chip(TRANG_THAI_BUOI_GOI[b["trang_thai"]], "cam" if b["trang_thai"] == "dang_dien_ra" else "xam"))
             h.addStretch(1)
             o.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
-            self.bang.setCellWidget(r, 1, o)
+            self.bang.setCellWidget(r, 2, o)
             if b["so_cuoc"]:
-                self.bang.removeCellWidget(r, 5)
+                self.bang.removeCellWidget(r, 6)
             else:
                 xoa = NutBieuTuong("trash-2", "Xoá buổi chưa có cuộc gọi", xoa=True)
                 xoa.clicked.connect(lambda _=False, x=b: self._xoa(x))
-                self.bang.setCellWidget(r, 5, xoa)
+                self.bang.setCellWidget(r, 6, xoa)
 
     def _xoa(self, b: dict) -> None:
         if not hoi_xac_nhan(self, f"Xoá buổi \"{b['ten']}\"?", "Buổi này chưa có cuộc gọi nào.", "Xoá buổi",
@@ -200,6 +201,16 @@ class ManHinhBuoiGoi(QStackedWidget):
 
     def lam_moi(self) -> None:
         self.currentWidget().lam_moi()
+
+    def nap_lai(self) -> None:
+        """Sau khi khôi phục sổ từ bản sao lưu: quên buổi đang mở, nạp lại từ đầu."""
+        self.kho.don_cuoc_treo()
+        for w in (self.dieu_hanh, self.xem_lai):
+            w.buoi = None
+        self._ve_danh_sach()
+        dang = self.kho.buoi_dang_dien_ra()
+        if dang:
+            self.mo_buoi(dang["id"])
 
     def _ve_danh_sach(self) -> None:
         self.danh_sach.lam_moi()

@@ -4,19 +4,19 @@ from __future__ import annotations
 
 from datetime import date
 
-from quanlygoidien.du_lieu.kho_co_so import KhoCoSo
+from quanlygoidien.du_lieu.kho_co_so import LA_CHIEN_SI, KhoCoSo
 from quanlygoidien.nghiep_vu.thong_ke_ky import Cuoc
 
 
 class KhoThongKe(KhoCoSo):
     def cuoc_goi_thong_ke(self) -> list[Cuoc]:
-        """Mọi cuộc đã ghi (trừ cuộc đang chạy), cũ trước."""
+        """Mọi cuộc đã ghi của chiến sĩ (trừ cuộc đang chạy), cũ trước."""
         return [Cuoc(d[0], d[1], d[2], date.fromisoformat(d[3]), d[4], d[5], d[6], bool(d[7]))
                 for d in self._kn.execute(
                     "SELECT c.quan_nhan_id, q.don_vi_id, c.buoi_goi_id, substr(c.bat_dau_luc, 1, 10),"
                     " COALESCE(c.thoi_luong, 0), c.quan_he, c.ket_qua, q.trang_thai = 'dang_cong_tac'"
                     " FROM cuoc_goi c JOIN quan_nhan q ON q.id = c.quan_nhan_id"
-                    " WHERE c.ket_qua NOT IN ('dang_goi', 'huy') ORDER BY c.bat_dau_luc")]
+                    f" WHERE c.ket_qua NOT IN ('dang_goi', 'huy') AND q.id IN {LA_CHIEN_SI} ORDER BY c.bat_dau_luc")]
 
     def cac_buoi_goi(self) -> list[dict]:
         """Mọi buổi (id, tên, ngày), cũ trước."""

@@ -27,26 +27,31 @@ class KhoDonVi(KhoCoSo):
     # ---------- đọc ----------
     def cay_don_vi(self) -> list[dict]:
         """Danh sách phẳng theo thứ tự cây (cha trước con). Mỗi nút thêm: ``muc`` (độ sâu), ``quan_so`` (đang công
-        tác, tính riêng nút), ``quan_so_tong`` (cả nhánh), ``so_con``, ``ky_hieu_day_du`` (``a2 b1``)."""
+        tác, tính riêng nút), ``quan_so_tong`` (cả nhánh), ``so_chien_si`` / ``so_chien_si_tong``
+        (không tính cán bộ), ``so_con``, ``ky_hieu_day_du`` (``a2 b1``)."""
         self.dai_doi()
         dong = [dict(d) for d in self._kn.execute(
             "SELECT d.*, (SELECT COUNT(*) FROM quan_nhan q WHERE q.don_vi_id = d.id AND q.trang_thai = 'dang_cong_tac')"
-            " AS quan_so FROM don_vi d WHERE d.dang_dung = 1 ORDER BY d.thu_tu, d.id")]
+            " AS quan_so,"
+            " (SELECT COUNT(*) FROM quan_nhan q WHERE q.don_vi_id = d.id AND q.trang_thai = 'dang_cong_tac'"
+            " AND la_chien_si(q.cap_bac, q.chuc_vu)) AS so_chien_si"
+            " FROM don_vi d WHERE d.dang_dung = 1 ORDER BY d.thu_tu, d.id")]
         con: dict[int | None, list[dict]] = {}
         for d in dong:
             con.setdefault(d["cha_id"], []).append(d)
         ket_qua: list[dict] = []
 
-        def duyet(nut: dict, muc: int, chuoi: list[str]) -> int:
+        def duyet(nut: dict, muc: int, chuoi: list[str]) -> tuple[int, int]:
             nut["muc"] = muc
             nut["so_con"] = len(con.get(nut["id"], []))
             nut["ky_hieu_day_du"] = quy_tac.ky_hieu_day_du(chuoi + [nut["ky_hieu"]])
             ket_qua.append(nut)
-            tong = nut["quan_so"]
+            tong, tong_cs = nut["quan_so"], nut["so_chien_si"]
             for c in con.get(nut["id"], []):
-                tong += duyet(c, muc + 1, chuoi + [nut["ky_hieu"]])
-            nut["quan_so_tong"] = tong
-            return tong
+                them, them_cs = duyet(c, muc + 1, chuoi + [nut["ky_hieu"]])
+                tong, tong_cs = tong + them, tong_cs + them_cs
+            nut["quan_so_tong"], nut["so_chien_si_tong"] = tong, tong_cs
+            return tong, tong_cs
 
         for goc in con.get(None, []):
             duyet(goc, 0, [])

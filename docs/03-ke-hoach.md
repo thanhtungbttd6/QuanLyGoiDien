@@ -7,8 +7,9 @@ Mỗi bước là một pull request chạy được ngay. Đánh dấu ✅ khi 
 | 1 | **Nền tảng**: README, CLAUDE.md, tài liệu; lược đồ CSDL; hệ thiết kế "Ngà & Cam", phông chữ, biểu tượng; cửa sổ chính với 7 phân hệ; màn Tổng quan khung; kiểm thử, công cụ chụp giao diện | ✅ |
 | 2 | **Đơn vị & quân nhân**: màn chào; cây đơn vị; danh sách quân nhân (STT, Họ tên + nhắc thời gian gọi bình quân, CB, CV, ĐV, sửa / xoá bằng biểu tượng); hồ sơ + danh bạ người thân; nhập Excel thông minh; hộp thoại, thông báo, hiệu ứng, âm thanh; dữ liệu mẫu tên giả (`--du-lieu-mau`) | ✅ |
 | 3 | **Buổi gọi**: tạo buổi (tên, thời gian toàn buổi, mỗi cuộc), tối đa 8 máy, chọn chiến sĩ và người thân (thêm mới tại chỗ), đếm ngược / bấm giờ có báo hết giờ, bảng theo dõi so buổi trước và tuần | ✅ |
-| 4 | **Thống kê** ✅: theo buổi / tuần / tháng / toàn bộ, theo đơn vị; biểu đồ; bảng chưa gọi, gọi ít, gọi nhiều. **Lịch sử** ⬜: tra cứu từng cuộc gọi | Một phần |
-| 5 | **Báo cáo & cài đặt**: xuất Excel / Word, cài đặt ngưỡng, sao lưu / khôi phục, đăng nhập | ⬜ |
+| 4 | **Thống kê**: theo buổi / tuần / tháng / toàn bộ, theo đơn vị; biểu đồ; bảng chưa gọi, gọi ít, gọi nhiều | ✅ |
+| 5 | **Lịch sử cuộc gọi** (theo chiến sĩ, cần quan tâm), **Cài đặt**, sao lưu / khôi phục; chỉ tính chiến sĩ; thẻ báo buổi đang diễn ra | ✅ |
+| 5b | **Báo cáo** Excel / Word, đăng nhập | ⬜ |
 | 6 | **Đóng gói**: file .exe (PyInstaller) qua GitHub Actions, hướng dẫn sử dụng | ⬜ |
 
 ## Tận dụng từ dự án cũ
@@ -54,3 +55,17 @@ Mỗi bước là một pull request chạy được ngay. Đánh dấu ✅ khi 
 - Một hàng bộ lọc (kỳ, số đo biểu đồ, đơn vị) áp dụng cho cả trang. Bấm cột buổi / tuần hay dòng đơn vị để xem riêng.
 - Tỷ lệ được gọi tính trên quân số đang công tác hiện nay. Đơn vị của cuộc gọi cũ là đơn vị hiện tại của chiến sĩ.
 - Gọi nhiều: từ 2 cuộc và gấp rưỡi bình quân của kỳ. Gọi ít: có gọi, không quá nửa bình quân.
+
+## Bước 5 – đã làm
+
+- **Chỉ tính chiến sĩ** (`nghiep_vu/quan_nhan.la_chien_si`): binh nhì đến thượng sĩ. Cán bộ không có trong danh sách gọi,
+  buổi gọi, thống kê, tỷ lệ; hồ sơ vẫn giữ. Không ghi cấp bậc: xét chức vụ, chưa rõ thì coi là chiến sĩ.
+- **Lịch sử cuộc gọi** (`man_hinh/lich_su.py`, `du_lieu/kho_lich_su.py`, `nghiep_vu/quan_tam.py`): người cần quan tâm lên
+  đầu. Dấu hiệu: chưa gọi lần nào; quá số ngày trong Cài đặt; gọi thưa hẳn (tần suất 2 tuần qua không quá 40 % của 4 tuần
+  trước đó, tính theo số buổi đơn vị tổ chức); 2 lần liền gia đình không nghe máy; có ghi chú trong 2 tuần qua.
+- **Cài đặt** (`man_hinh/cai_dat.py`): sửa ô nào lưu ngay ô đó. Sao lưu / khôi phục (`du_lieu/sao_luu.py`) là một file
+  .db; trước khi khôi phục luôn tự lưu sổ đang dùng.
+- **Buổi đang diễn ra** (`man_hinh/buoi_dang_chay.py`): thẻ cam góc dưới bên trái khi ở màn khác; tắt phần mềm phải lưu
+  hoặc huỷ buổi. Huỷ là xoá hẳn buổi và các cuộc gọi trong buổi (có nhật ký).
+- Chữ thường mặc định Medium; bảng, danh sách ghi rõ phông vì Windows gán phông riêng cho chúng.
+- Dữ liệu mẫu còn 47 người (41 chiến sĩ), dựng sẵn vài tình huống cần quan tâm.

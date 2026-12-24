@@ -7,7 +7,7 @@ from datetime import date, timedelta
 from quanlygoidien.du_lieu.kho_co_so import KhoCoSo
 from quanlygoidien.nghiep_vu import quan_nhan as quy_tac
 from quanlygoidien.nghiep_vu.danh_muc import KET_QUA_TINH_LA_DA_GOI
-from quanlygoidien.nghiep_vu.thong_ke import SO_NGAY_XET, danh_gia_goi
+from quanlygoidien.nghiep_vu.thong_ke import CAN_BO, SO_NGAY_XET, danh_gia_goi
 from quanlygoidien.nghiep_vu.van_ban import khoa_so_khop
 
 _DA_GOI = "(" + ",".join(f"'{k}'" for k in sorted(KET_QUA_TINH_LA_DA_GOI)) + ")"
@@ -16,9 +16,12 @@ _DA_GOI = "(" + ",".join(f"'{k}'" for k in sorted(KET_QUA_TINH_LA_DA_GOI)) + ")"
 class KhoQuanNhan(KhoCoSo):
     # ---------- đọc ----------
     def danh_sach_quan_nhan(self, don_vi_id: int | None = None, tu_khoa: str = "",
-                            trang_thai: str | None = "dang_cong_tac", hom_nay: date | None = None) -> list[dict]:
+                            trang_thai: str | None = "dang_cong_tac", hom_nay: date | None = None,
+                            chi_chien_si: bool = False) -> list[dict]:
         """Danh sách theo thứ tự cây đơn vị rồi theo thứ tự nhập. ``don_vi_id`` lấy cả đơn vị con.
-        Mỗi dòng kèm số liệu gọi ``SO_NGAY_XET`` ngày gần nhất và ``danh_gia`` (dòng nhắc dưới họ tên)."""
+        Mỗi dòng kèm số liệu gọi ``SO_NGAY_XET`` ngày gần nhất và ``danh_gia`` (dòng nhắc dưới họ tên).
+        ``chi_chien_si``: bỏ cán bộ (mọi danh sách gọi và thống kê)."""
+        chu_y, canh_bao = self.nguong_ngay()
         hom_nay = hom_nay or date.today()
         tu_ngay = (hom_nay - timedelta(days=SO_NGAY_XET - 1)).isoformat()
         cay = self.cay_don_vi()
@@ -28,6 +31,8 @@ class KhoQuanNhan(KhoCoSo):
         if trang_thai:
             dieu_kien.append("q.trang_thai = ?")
             tham_so.append(trang_thai)
+        if chi_chien_si:
+            dieu_kien.append("la_chien_si(q.cap_bac, q.chuc_vu)")
         if don_vi_id:
             nhanh = self.id_nhanh(don_vi_id)
             dieu_kien.append(f"q.don_vi_id IN ({','.join('?' * len(nhanh))})")
@@ -52,7 +57,9 @@ class KhoQuanNhan(KhoCoSo):
             d["ky_hieu_don_vi"] = ky_hieu.get(d["don_vi_id"], "")
             if khoa_tim and khoa_tim not in khoa_so_khop(f"{d['ho_ten']} {d['ky_hieu_don_vi']} {d['chuc_vu']}"):
                 continue
-            d["danh_gia"] = danh_gia_goi(d["so_cuoc_ky"], d["tong_giay_ky"], d["lan_goi_cuoi"], hom_nay)
+            d["la_chien_si"] = quy_tac.la_chien_si(d["cap_bac"], d["chuc_vu"])
+            d["danh_gia"] = CAN_BO if not d["la_chien_si"] else danh_gia_goi(
+                d["so_cuoc_ky"], d["tong_giay_ky"], d["lan_goi_cuoi"], hom_nay, chu_y=chu_y, canh_bao=canh_bao)
             ket_qua.append(d)
         ket_qua.sort(key=lambda d: (thu_tu_cay.get(d["don_vi_id"], 10**6), d["id"]))
         return ket_qua

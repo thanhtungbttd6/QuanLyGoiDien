@@ -20,7 +20,7 @@ from quanlygoidien.giao_dien.hop_thoai import bao_loi, hoi_xac_nhan
 from quanlygoidien.giao_dien.man_hinh.co_so import ManHinh, do_combo_don_vi
 from quanlygoidien.giao_dien.man_hinh.hop_thoai_quan_nhan import HopThoaiQuanNhan
 from quanlygoidien.giao_dien.man_hinh.nhap_excel import HopThoaiNhapExcel
-from quanlygoidien.giao_dien.thanh_phan import Chip, NutBieuTuong, The, TrangThaiTrong, nut, tao_bang
+from quanlygoidien.giao_dien.thanh_phan import Chip, NutBieuTuong, The, TrangThaiTrong, nut, o_bang, tao_bang
 from quanlygoidien.nghiep_vu.danh_muc import KY_HIEU_CAP_BAC, NHAN_CAP_BAC, TRANG_THAI_QUAN_NHAN
 
 # mức đánh giá → (màu chữ, biểu tượng)
@@ -28,7 +28,8 @@ _MUC = {
     "on": (M.XANH_DAM, "phone"),
     "chu_y": (M.HO_PHACH, "clock"),
     "canh_bao": (M.DO, "triangle-alert"),
-    "chua_co": (M.CHU_MO, "phone-off"),
+    "chua_co": (M.CHU_PHU, "phone-off"),
+    "can_bo": (M.CHU_MO, "shield"),
 }
 
 
@@ -41,7 +42,7 @@ class _OHoTen(QWidget):
         cot.setContentsMargins(10, 6, 6, 6)
         cot.setSpacing(2)
         ten = QLabel(qn["ho_ten"])
-        ten.setFont(phong(14, QFont.Weight.DemiBold))
+        ten.setFont(phong(15, QFont.Weight.Bold))
         cot.addWidget(ten)
         dg = qn["danh_gia"]
         mau, ten_bt = _MUC[dg.muc]
@@ -51,7 +52,7 @@ class _OHoTen(QWidget):
         i.setPixmap(bieu_tuong.anh(ten_bt, mau, 13))
         hang.addWidget(i)
         nhac = QLabel(dg.chu)
-        nhac.setFont(phong(12, QFont.Weight.Medium))
+        nhac.setFont(phong(13))
         nhac.setStyleSheet(f"color: {mau};")
         hang.addWidget(nhac, 1)
         cot.addLayout(hang)
@@ -61,7 +62,7 @@ class _OHoTen(QWidget):
 
 class ManHinhQuanNhan(ManHinh):
     TIEU_DE = "Quân nhân"
-    MO_TA = "Hồ sơ chiến sĩ và số điện thoại người thân. Dưới mỗi họ tên là thời gian gọi bình quân 4 tuần gần nhất."
+    MO_TA = "Hồ sơ chiến sĩ và số điện thoại người thân. Chỉ chiến sĩ được tính vào gọi điện, cán bộ thì không."
 
     da_thay_doi = Signal()
 
@@ -97,7 +98,7 @@ class ManHinhQuanNhan(ManHinh):
 
         self.ngan = QStackedWidget()
         self.bang = tao_bang(["STT", "Họ tên", "CB", "CV", "ĐV", ""], cot_gian=1)
-        self.bang.verticalHeader().setDefaultSectionSize(58)
+        self.bang.verticalHeader().setDefaultSectionSize(60)
         for i, rong in ((0, 56), (2, 70), (3, 80), (4, 110), (5, 92)):
             self.bang.setColumnWidth(i, rong)
         self.bang.horizontalHeaderItem(2).setToolTip("Cấp bậc")
@@ -140,14 +141,14 @@ class ManHinhQuanNhan(ManHinh):
         for i, qn in enumerate(self._ds):
             stt = QTableWidgetItem(str(i + 1))
             stt.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-            stt.setForeground(M.q(M.CHU_MO))
+            stt.setForeground(M.q(M.CHU_PHU))
             b.setItem(i, 0, stt)
             b.setCellWidget(i, 1, _OHoTen(qn))
-            cb = QTableWidgetItem(KY_HIEU_CAP_BAC.get(qn["cap_bac"], qn["cap_bac"]))
+            cb = o_bang(KY_HIEU_CAP_BAC.get(qn["cap_bac"], qn["cap_bac"]))
             cb.setToolTip(NHAN_CAP_BAC.get(qn["cap_bac"], qn["cap_bac"]))
             b.setItem(i, 2, cb)
-            b.setItem(i, 3, QTableWidgetItem(qn["chuc_vu"]))
-            b.setItem(i, 4, QTableWidgetItem(qn["ky_hieu_don_vi"]))
+            b.setItem(i, 3, o_bang(qn["chuc_vu"]))
+            b.setItem(i, 4, o_bang(qn["ky_hieu_don_vi"]))
             thao_tac = QWidget()
             h = QHBoxLayout(thao_tac)
             h.setContentsMargins(4, 0, 8, 0)
@@ -171,7 +172,7 @@ class ManHinhQuanNhan(ManHinh):
         n.setFont(phong(13, QFont.Weight.DemiBold))
         self.hang_dem.addWidget(n)
         for muc, chu, tong in (("on", "gọi đều", "xanh"), ("chu_y", "cần chú ý", "ho_phach"),
-                               ("canh_bao", "lâu chưa gọi", "do"), ("chua_co", "chưa có cuộc gọi", "xam")):
+                               ("canh_bao", "lâu chưa gọi", "do"), ("chua_co", "chưa có cuộc gọi", "xam"), ("can_bo", "cán bộ", "xam")):
             if dem[muc]:
                 self.hang_dem.addWidget(Chip(f"{dem[muc]} {chu}", tong))
         self.hang_dem.addStretch(1)

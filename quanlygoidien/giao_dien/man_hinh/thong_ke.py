@@ -5,16 +5,15 @@ from __future__ import annotations
 from datetime import date
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
-    QButtonGroup, QComboBox, QGridLayout, QHBoxLayout, QLabel, QPushButton, QSizePolicy, QStackedWidget, QTableWidgetItem, QWidget,
+    QButtonGroup, QComboBox, QGridLayout, QHBoxLayout, QLabel, QPushButton, QSizePolicy, QStackedWidget, QWidget,
 )
 
 from quanlygoidien.du_lieu.kho import Kho
 from quanlygoidien.giao_dien.bieu_do import BieuDoCot, BieuDoNgang, LuoiDamNhat, Muc
 from quanlygoidien.giao_dien.chu_de import M, phong, phong_tieu_de
 from quanlygoidien.giao_dien.man_hinh.co_so import ManHinh, do_combo_don_vi
-from quanlygoidien.giao_dien.thanh_phan import NutBieuTuong, The, TheChiSo, TrangThaiTrong, nut, tao_bang
+from quanlygoidien.giao_dien.thanh_phan import NutBieuTuong, The, TheChiSo, TrangThaiTrong, nut, o_bang, tao_bang
 from quanlygoidien.nghiep_vu import thong_ke_ky as tk
 from quanlygoidien.nghiep_vu.danh_muc import QUAN_HE
 from quanlygoidien.nghiep_vu.thoi_gian import dinh_dang_thoi_luong, dinh_dang_thoi_luong_chu, so_ngay_tu
@@ -197,12 +196,12 @@ class ManHinhThongKe(ManHinh):
         self._cuoc = self.kho.cuoc_goi_thong_ke()
         self._cac_buoi = self.kho.cac_buoi_goi()
         self._cay = self.kho.cay_don_vi()
-        self._quan_nhan = self.kho.danh_sach_quan_nhan()
+        self._quan_nhan = self.kho.danh_sach_quan_nhan(chi_chien_si=True)
         co = any(c.da_goi for c in self._cuoc)
         self.trong.setVisible(not co)
         self.noi_dung.setVisible(co)
         self._dang_nap = True
-        do_combo_don_vi(self.o_don_vi, self.kho, "Toàn đại đội", self.o_don_vi.currentData())
+        do_combo_don_vi(self.o_don_vi, self.kho, "Toàn đại đội", self.o_don_vi.currentData(), chien_si=True)
         self._dang_nap = False
         self._doi_loai(self._ky_dang())
 
@@ -266,7 +265,7 @@ class ManHinhThongKe(ManHinh):
     def _chi_so(self, ky: tk.Ky, s: tk.TomTat, t: tk.TomTat | None) -> None:
         so = f" so với {tk.KY_TRUOC[ky.loai]}" if t else ""
         nguoi = lambda n: f"{n} người"  # noqa: E731
-        self.s_nguoi.dat(f"{s.duoc_goi}/{s.quan_so}", f"{_phan_tram(s.ti_le)} quân số"
+        self.s_nguoi.dat(f"{s.duoc_goi}/{s.quan_so}", f"{_phan_tram(s.ti_le)} số chiến sĩ"
                          + (f" · {_phan_tram(t.ti_le)} {tk.KY_TRUOC[ky.loai]}" if t else ""))
         self.s_chua.dat(s.chua_goi, _lech(s.chua_goi, t.chua_goi, nguoi) + so if t else "không có cuộc nào trong kỳ")
         khong = f"{s.khong_nghe} cuộc không nghe máy"
@@ -300,6 +299,8 @@ class ManHinhThongKe(ManHinh):
         muc, hang, o = [], [], []
         for d in dong:
             qs = sum(1 for q in self._quan_nhan if q["don_vi_id"] in d.don_vi)
+            if not qs:          # ban chỉ huy: không có chiến sĩ
+                continue
             cua = [c for c in self._cuoc if c.don_vi_id in d.don_vi]
             s = tk.tom_tat([c for c in cua if ky.chua(c)], qs)
             tb = f"{s.so_cuoc / qs:.1f}".replace(".", ",") if qs else "0"
@@ -311,7 +312,7 @@ class ManHinhThongKe(ManHinh):
             hang.append(d.ten)
             o.append([(t.ti_le, f"<b>{d.ten}</b> · {k.nhan}<br>{t.duoc_goi}/{qs} người được gọi, {t.so_cuoc} cuộc")
                       for k, t in tk.theo_ky(cua, self._ve_tuan, qs)])
-        self.t_don_vi.mo_ta.setText("Thanh nhạt là quân số, thanh đậm là số người được gọi trong kỳ")
+        self.t_don_vi.mo_ta.setText("Thanh nhạt là số chiến sĩ, thanh đậm là số người được gọi trong kỳ")
         self.b_don_vi.dat(muc)
         self.t_luoi.mo_ta.setText("Ô càng đậm, tỷ lệ người được gọi trong tuần càng cao")
         self.b_luoi.dat(hang, [k.ngan for k in self._ve_tuan], o,
@@ -358,11 +359,6 @@ class ManHinhThongKe(ManHinh):
                     str(r + 1), n.ho_ten, n.don_vi, str(n.so_cuoc), dinh_dang_thoi_luong(n.tong_giay) if n.so_cuoc else "—",
                     dinh_dang_thoi_luong(n.tong_giay / n.so_cuoc) if n.so_cuoc else "—",
                     f"{QUAN_HE.get(hay[0][0], 'Khác')} ({hay[0][1]})" if hay else "—", gan)):
-                o = QTableWidgetItem(chu)
-                if c == 1:
-                    o.setFont(phong(14, QFont.Weight.DemiBold))
-                elif c in (3, 4, 5):
-                    o.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-                self.bang.setItem(r, c, o)
+                self.bang.setItem(r, c, o_bang(chu, dam=c == 1, phai=c in (3, 4, 5)))
         for c in (3, 4, 5):
             self.bang.horizontalHeaderItem(c).setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)

@@ -76,9 +76,10 @@ def _chup_buoi_goi(cua_so, kho, ra: Path) -> None:
     from quanlygoidien.giao_dien.man_hinh.hop_thoai_goi import HopThoaiChonGoi, HopThoaiDangGoi
     _cho(3600)   # chờ thông báo trước tự ẩn
     _chup_kem_hop_thoai(cua_so, HopThoaiBuoiGoi(cua_so, kho), ra / "30-tao-buoi.png")
+    from quanlygoidien.nghiep_vu.buoi_goi import goi_y_ten
     luc = datetime.now()
     dau = luc - timedelta(minutes=25)
-    buoi = kho.tao_buoi_goi({"ten": "Tối Thứ Tư 23/12", "ngay": dau.date(), "gio_bat_dau": f"{dau:%H:%M}",
+    buoi = kho.tao_buoi_goi({"ten": goi_y_ten(luc), "ngay": dau.date(), "gio_bat_dau": f"{dau:%H:%M}",
                              "phut_toan_buoi": 60, "phut_moi_cuoc": 5})
     man = cua_so.man_hinh["buoi_goi"]
     man.mo_buoi(buoi)
@@ -91,8 +92,8 @@ def _chup_buoi_goi(cua_so, kho, ra: Path) -> None:
         bat_dau = luc - timedelta(minutes=24 - 2 * i)
         c = kho.bat_dau_goi(buoi, 1 + i % 5, q["id"], kho.danh_ba(q["id"])[0]["id"], luc=bat_dau)
         kho.ket_thuc_goi(c, "da_goi" if i != 4 else "khong_nghe_may", luc=bat_dau + timedelta(seconds=150 + 17 * i))
-    for may, q, giay, che_do in ((1, ds[20], 95, "dem_nguoc"), (2, ds[21], 280, "dem_nguoc"),
-                                 (3, ds[22], 316, "dem_nguoc"), (4, ds[23], 402, "bam_gio")):
+    for may, q, giay, che_do in ((1, ds[12], 95, "dem_nguoc"), (2, ds[13], 280, "dem_nguoc"),
+                                 (3, ds[14], 316, "dem_nguoc"), (4, ds[15], 402, "bam_gio")):
         kho.bat_dau_goi(buoi, may, q["id"], kho.danh_ba(q["id"])[0]["id"], che_do, 300, luc - timedelta(seconds=giay))
     man.lam_moi()
     _cho(500)
@@ -109,6 +110,14 @@ def _chup_buoi_goi(cua_so, kho, ra: Path) -> None:
     hop.nut_them.click()
     _chup_kem_hop_thoai(cua_so, hop, ra / "35-them-nguoi-than.png")
     _chup_kem_hop_thoai(cua_so, HopThoaiDangGoi(cua_so, kho, kho.cuoc_dang_goi(buoi)[1]), ra / "36-dang-goi.png")
+    for ma in ("tong_quan", "lich_su"):         # thẻ cam báo buổi đang diễn ra
+        cua_so.mo(ma)
+        _cho(900)
+        cua_so.grab().save(str(ra / f"50-the-cam-{ma}.png"))
+    from quanlygoidien.giao_dien.man_hinh.buoi_dang_chay import HopThoaiTatPhanMem
+    _chup_kem_hop_thoai(cua_so, HopThoaiTatPhanMem(cua_so, kho.lay_buoi_goi(buoi), len(kho.cuoc_dang_goi(buoi))),
+                        ra / "51-tat-phan-mem.png")
+    cua_so.mo("buoi_goi")
     cua_so.resize(1366, 740)
     kho.dat_so_may(buoi, 8)
     man.lam_moi()
@@ -151,13 +160,18 @@ def main(argv: list[str] | None = None) -> int:
         _cho(900)
         cua_so.grab().save(str(thu_muc_ra / f"{so:02d}-{ma}.png"))
 
+    cua_so.mo("lich_su")
+    for dong in (3, 7):             # gọi thưa hẳn; có ghi chú
+        cua_so.man_hinh["lich_su"].ds.setCurrentRow(dong)
+        _cho(700)
+        cua_so.grab().save(str(thu_muc_ra / f"45-lich-su-{dong}.png"))
     qn = cua_so.man_hinh["quan_nhan"]
     cua_so.mo("quan_nhan")
     _cho(600)
     hieu_ung.thong_bao(qn, "thanh_cong", "Đã nhập 4 quân nhân", "Bỏ qua 2 dòng trùng hoặc lỗi.", am=False)
     _cho(500)
     cua_so.grab().save(str(thu_muc_ra / "20-thong-bao.png"))
-    _chup_kem_hop_thoai(cua_so, HopThoaiQuanNhan(qn, kho, qn._ds[12]["id"]), thu_muc_ra / "21-ho-so.png")
+    _chup_kem_hop_thoai(cua_so, HopThoaiQuanNhan(qn, kho, qn._ds[5]["id"]), thu_muc_ra / "21-ho-so.png")
     hop = _hop_thoai_chu(qn, "Xoá hồ sơ Nguyễn Văn An?", "Hồ sơ và 2 số người thân sẽ bị xoá khỏi sổ. "
                          "Không hoàn tác được.", "triangle-alert", "do")
     hop.them_nut(nut("Huỷ", "nhe"))
@@ -169,6 +183,10 @@ def main(argv: list[str] | None = None) -> int:
     assert isinstance(hop, HopThoai)
     _chup_thong_ke(cua_so, kho, thu_muc_ra)
     _chup_buoi_goi(cua_so, kho, thu_muc_ra)
+    cua_so.mo("lich_su")
+    cua_so.man_hinh["lich_su"].ds.setCurrentRow(3)
+    _cho(700)
+    cua_so.grab().save(str(thu_muc_ra / "52-lich-su-1366.png"))
     print(f"Đã lưu ảnh vào {thu_muc_ra.resolve()}")
     kho.dong()
     return 0

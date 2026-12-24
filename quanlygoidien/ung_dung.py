@@ -28,6 +28,8 @@ def tao_app(argv: list[str] | None = None) -> QApplication:
 def chay(argv: list[str] | None = None) -> int:
     ts = argparse.ArgumentParser(prog="python -m quanlygoidien", description=TEN_DAY_DU + " (offline)")
     ts.add_argument("--du-lieu-mau", action="store_true", help="nạp dữ liệu mẫu (tên, số giả) nếu CSDL đang trống")
+    ts.add_argument("--du-lieu-mau-moi", action="store_true",
+                    help="cất sổ đang dùng vào thư mục sao-luu rồi mở sổ mới với dữ liệu mẫu")
     ts.add_argument("--bo-man-chao", action="store_true", help="vào thẳng Tổng quan")
     tham_so, con_lai = ts.parse_known_args(argv)
 
@@ -35,8 +37,13 @@ def chay(argv: list[str] | None = None) -> int:
     from quanlygoidien.du_lieu.kho import Kho
     from quanlygoidien.giao_dien.cua_so_chinh import CuaSoChinh
 
+    if tham_so.du_lieu_mau_moi:
+        from quanlygoidien.du_lieu import sao_luu
+        cu = sao_luu.cat_so_cu(duong_dan_csdl())
+        if cu:
+            print(f"Sổ cũ đã cất vào {cu}")
     kho = Kho(duong_dan_csdl())
-    if tham_so.du_lieu_mau:
+    if tham_so.du_lieu_mau or tham_so.du_lieu_mau_moi:
         from quanlygoidien.du_lieu import du_lieu_mau
         du_lieu_mau.nap(kho)
     cua_so = CuaSoChinh(kho, man_chao=not tham_so.bo_man_chao)

@@ -5,15 +5,16 @@
 ghi từng cuộc gọi với **đồng hồ đếm ngược / bấm giờ**, rồi **thống kê** ai chưa được gọi, ai gọi ít, gọi nhiều,
 gọi cho ai, tổng thời gian gọi theo ngày, tuần, tháng.
 
-> Phiên bản **0.4.0 – bước 4: thống kê**. Đã có đơn vị, quân nhân, danh bạ người thân, nhập Excel, tổ chức buổi gọi
-> theo từng máy với đồng hồ đếm ngược / bấm giờ, và thống kê theo buổi, tuần, tháng, đơn vị. Các phân hệ còn lại làm dần theo
-> [kế hoạch](docs/03-ke-hoach.md).
+> Phiên bản **0.5.0 – bước 5: lịch sử cuộc gọi và cài đặt**. Đủ 7 phân hệ. Còn lại: báo cáo Excel / Word, đăng nhập,
+> đóng gói .exe theo [kế hoạch](docs/03-ke-hoach.md).
 
 ![Màn chào](docs/anh/00-chao.png)
 
 ![Điều hành buổi gọi: các máy bên trái, theo dõi ai đã / chưa được gọi bên phải](docs/anh/05-buoi-goi.png)
 
 ![Chọn chiến sĩ, người thân, cách đếm giờ](docs/anh/06-chon-goi.png)
+
+![Lịch sử cuộc gọi: ai cần quan tâm, chuyện gọi về nhà của từng chiến sĩ](docs/anh/08-lich-su.png)
 
 ![Thống kê: diễn biến, so sánh đơn vị, chi tiết từng người](docs/anh/07-thong-ke.png)
 
@@ -27,11 +28,11 @@ gọi cho ai, tổng thời gian gọi theo ngày, tuần, tháng.
 |---|---|---|
 | Tổng quan | Số liệu tuần hiện tại: quân số, số cuộc gọi, thời gian gọi, số người chưa được gọi; buổi gọi gần đây; cần chú ý | 1 (khung) → 4 |
 | Buổi gọi | Tạo buổi gọi, tối đa 8 máy, ghi cuộc gọi với đồng hồ đếm ngược / bấm giờ, theo dõi ai đã / chưa được gọi | 3 ✅ |
-| Lịch sử cuộc gọi | Tra cứu theo ngày, đơn vị, chiến sĩ, người nghe | 4 |
+| Lịch sử cuộc gọi | Ai cần quan tâm và vì sao; mọi cuộc gọi, ghi chú của từng chiến sĩ; tìm theo tên hoặc số điện thoại | 5 ✅ |
 | Quân nhân | Hồ sơ chiến sĩ, danh bạ người thân, nhập từ Excel (tự nhận cột, xem trước, báo dòng lỗi) | 2 ✅ |
 | Đơn vị | Đại đội, trung đội, tiểu đội, bộ phận (không cần tài khoản cho trung đội) | 2 ✅ |
 | Thống kê | Chưa gọi, gọi ít / nhiều, gọi cho ai nhiều, thời gian gọi theo buổi / tuần / tháng, so sánh đơn vị | 4 ✅ |
-| Cài đặt | Tên đơn vị, ngưỡng thống kê, sao lưu, báo cáo Excel / Word, đăng nhập | 5 |
+| Cài đặt | Tên đơn vị, cán bộ ghi sổ, thời gian mặc định, ngưỡng cần quan tâm, âm thanh, sao lưu / khôi phục | 5 ✅ |
 
 ## Cài đặt và chạy (Windows, PowerShell, Python 3.11 trở lên)
 
@@ -41,7 +42,8 @@ python -m venv .venv                          # 1. tạo môi trường ảo (m�
 python -m pip install -r requirements.txt     # 3. cài thư viện
 
 python -m quanlygoidien                       # chạy phần mềm
-python -m quanlygoidien --du-lieu-mau         # nạp ~100 chiến sĩ tên giả để dùng thử (chỉ khi sổ còn trống)
+python -m quanlygoidien --du-lieu-mau         # nạp 47 quân nhân tên giả để dùng thử (chỉ khi sổ còn trống)
+python -m quanlygoidien --du-lieu-mau-moi     # cất sổ đang dùng vào du-lieu/sao-luu rồi mở sổ mới với dữ liệu mẫu
 python -m pytest -q                           # chạy kiểm thử
 python -m quanlygoidien.cong_cu.chup_giao_dien  # chụp ảnh mọi màn hình vào anh-giao-dien/
 ```
@@ -51,6 +53,8 @@ Trên Linux / macOS: `source .venv/bin/activate`.
 
 Thay âm báo hết giờ bằng giọng đọc: chép đè `quanlygoidien/tai_nguyen/am_thanh/het_gio.wav`, hoặc thêm file riêng
 từng máy `het_gio_may_1.wav` … `het_gio_may_8.wav` (định dạng WAV).
+
+Chỉ hạ sĩ quan, binh sĩ được đưa vào danh sách gọi và mọi số liệu gọi; sĩ quan, quân nhân chuyên nghiệp vẫn có hồ sơ.
 
 Âm thanh chỉ phát trên Windows; tắt / bật bằng nút loa ở góc dưới thanh bên.
 

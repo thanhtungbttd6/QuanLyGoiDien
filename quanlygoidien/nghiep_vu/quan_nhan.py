@@ -6,7 +6,9 @@ import re
 from datetime import date, datetime
 
 from quanlygoidien.nghiep_vu import so_dien_thoai
-from quanlygoidien.nghiep_vu.danh_muc import CAP_BAC, QUAN_HE, TRANG_THAI_QUAN_NHAN
+from quanlygoidien.nghiep_vu.danh_muc import (
+    CAP_BAC, CAP_BAC_CHIEN_SI, CHUC_VU_CAN_BO, NHAN_CAP_BAC, QUAN_HE, TRANG_THAI_QUAN_NHAN,
+)
 from quanlygoidien.nghiep_vu.van_ban import gop_khoang_trang, khoa_so_khop, viet_hoa_ho_ten
 
 DO_DAI_HO_TEN_TOI_DA = 80
@@ -31,6 +33,17 @@ def nhan_dien_cap_bac(chu: object) -> str | None:
     if not khoa:
         return None
     return _NHAN_DIEN_CAP_BAC.get(khoa) or _NHAN_DIEN_CAP_BAC.get(khoa.replace(" ", ""))
+
+
+def la_chien_si(cap_bac: str | None, chuc_vu: str | None = "") -> bool:
+    """Chỉ hạ sĩ quan, binh sĩ được tính vào gọi điện và thống kê. Theo cấp bậc; hồ sơ không ghi cấp bậc thì xét chức
+    vụ, chưa rõ thì coi là chiến sĩ (để không bỏ sót người)."""
+    cap_bac = cap_bac or ""
+    if cap_bac in NHAN_CAP_BAC:
+        return cap_bac in CAP_BAC_CHIEN_SI
+    if "/" in cap_bac or set(khoa_so_khop(cap_bac).split()) & {"uy", "ta", "tuong", "qncn"}:   # "Thiếu tá", "1//"
+        return False
+    return gop_khoang_trang(chuc_vu).lower() not in CHUC_VU_CAN_BO
 
 
 def nhan_dien_quan_he(chu: object) -> str | None:
