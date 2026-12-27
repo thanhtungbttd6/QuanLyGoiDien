@@ -62,10 +62,13 @@ def test_mot_buoi_mot_luc(kho, buoi):
         kho.tao_buoi_goi(_du_lieu(ten="Buổi khác"))
     kho.ket_thuc_buoi(b)
     b2 = kho.tao_buoi_goi(_du_lieu(ten="Buổi khác"))
+    assert kho.lay_buoi_goi(b2)["so_may"] == 2             # bày sẵn số máy như buổi trước
     with pytest.raises(ValueError):
-        kho.mo_lai_buoi(b)
+        kho.mo_lai_buoi(b, NGAY)
     kho.xoa_buoi_goi(b2)
-    kho.mo_lai_buoi(b)
+    with pytest.raises(ValueError):
+        kho.mo_lai_buoi(b, NGAY + timedelta(days=2))        # buổi cũ: ghi thêm sẽ sai ngày
+    kho.mo_lai_buoi(b, NGAY + timedelta(days=1))
     assert kho.buoi_dang_dien_ra()["id"] == b
 
 
@@ -129,6 +132,14 @@ def test_theo_doi_va_buoi_truoc(kho, buoi):
     assert ds[a]["goi_nhieu"] and not ds[x]["goi_nhieu"]
     assert ds[y]["buoi_truoc"] == (0, 0)
     assert next(iter(ds)) == y                              # chưa gọi bao giờ: ưu tiên đầu
+    assert [ds[q]["nhom"] for q in (a, x, y)] == ["da", "lan_luot", "uu_tien"]
+    assert [q["id"] for q in qt.nguoi_tiep_theo(list(ds.values()), 3)] == [y, x]
+    c = kho.bat_dau_goi(b2, 1, x, kho.danh_ba(x)[0]["id"], luc=luc + timedelta(days=1, minutes=5))
+    kho.ket_thuc_goi(c, "khong_nghe_may")
+    c = kho.bat_dau_goi(b2, 1, y, kho.danh_ba(y)[0]["id"])
+    ds = kho.theo_doi_buoi(b2, NGAY)
+    assert [(q["id"], q["nhom"]) for q in ds][0] == (x, "goi_lai") and {q["id"]: q["nhom"] for q in ds}[y] == "dang"
+    kho.xoa_cuoc_goi(c)
     assert kho.chua_goi_buoi_truoc()["buoi"]["id"] == b      # buổi đang diễn ra chưa phải "buổi trước"
 
 
@@ -140,6 +151,21 @@ def test_don_cuoc_treo(kho, buoi):
     assert kho.don_cuoc_treo(luc + timedelta(hours=6)) == 1   # chỉ cuộc bắt đầu từ 4 giờ trước
     assert list(kho.cuoc_dang_goi(b)) == [2]
     assert kho.cuoc_goi_cua_buoi(b)[0]["thoi_luong"] == 300
+
+
+def test_dong_buoi_bo_quen(kho, buoi):
+    b, _ = buoi                                              # 19:00 – 20:30
+    assert kho.don_buoi_bo_quen(datetime(2026, 12, 23, 22, 0)) == 0
+    assert kho.don_buoi_bo_quen(datetime(2026, 12, 24, 7, 0)) == 1 and kho.buoi_dang_dien_ra() is None
+
+
+def test_xep_nhom():
+    q = {"may": None, "buoi_nay": (0, 0), "buoi_truoc": (1, 60), "khong_nghe_luc": None, "goi_nhieu": False}
+    nhom = lambda truoc=True, **k: qt.xep_nhom({**q, **k}, truoc)  # noqa: E731
+    assert nhom() == "lan_luot" and nhom(goi_nhieu=True) == "nhuong"
+    assert nhom(buoi_truoc=(0, 0)) == "uu_tien" and nhom(False, buoi_truoc=(0, 0)) == "lan_luot"
+    assert nhom(khong_nghe_luc="x") == "goi_lai" and nhom(buoi_nay=(1, 9), khong_nghe_luc="x") == "da"
+    assert nhom(may=2, buoi_nay=(1, 9)) == "dang"
 
 
 def test_nang_cap_luoc_do_1(tmp_path):
@@ -169,7 +195,8 @@ def test_luong_giao_dien(kho, monkeypatch):
     from quanlygoidien.giao_dien import am_thanh
     from quanlygoidien.giao_dien.cua_so_chinh import CuaSoChinh
     from quanlygoidien.giao_dien.man_hinh import dieu_hanh
-    from quanlygoidien.giao_dien.man_hinh.hop_thoai_goi import HopThoaiChonGoi, HopThoaiDangGoi
+    from quanlygoidien.giao_dien.man_hinh.hop_thoai_goi import HopThoaiDangGoi
+    from quanlygoidien.giao_dien.man_hinh.hop_thoai_chon_goi import HopThoaiChonGoi
 
     qid = kho.luu_quan_nhan({"ho_ten": "Chiến sĩ A", "don_vi_id": kho.dai_doi()["id"]}, [])
     cua_so = CuaSoChinh(kho, man_chao=False)
@@ -213,11 +240,30 @@ def test_luong_giao_dien(kho, monkeypatch):
 
     monkeypatch.setattr(dieu_hanh, "hoi_xac_nhan", lambda *a, **k: True)
     dh._ket_thuc_buoi()
-    assert not dh.dang_dien_ra and dh.nut_mo_lai.isVisibleTo(dh)
-    man.mo_buoi(b)
-    assert man.currentWidget() is man.xem_lai
-    man.xem_lai._mo_lai()
+    tk = man.tong_ket
+    assert not dh.dang_dien_ra and man.currentWidget() is tk and tk.nut_mo_lai.isVisibleTo(tk)
+    assert tk.s_da.so.text() == "1/1" and tk.ghi_chu.text() == "Chiến Sĩ A: ghi chú"
+    tk._mo_lai()
     assert man.currentWidget() is dh and dh.dang_dien_ra
+    dh.mo_may = lambda so, ma: goi.append((so, ma))
+    goi = []
+    q2 = kho.luu_quan_nhan({"ho_ten": "Chiến sĩ B", "don_vi_id": kho.dai_doi()["id"]}, [{"quan_he": "me", "so_dien_thoai": "0900000009"}])
+    dh.lam_moi()
+    assert dh.may[0].goi_y["id"] == q2 and dh.may[1].goi_y is None
+    assert [dh.nut_loc[m].text() for m in ("cho", "dang", "da")] == ["Chưa gọi  1", "Đang gọi  0", "Đã gọi  1"]
+    dh.ds_cho.setCurrentRow(1)                              # dòng 0 là tiêu đề nhóm
+    dh._goi_tu_danh_sach()
+    assert goi == [(1, q2)]
+    kho.bat_dau_goi(b, 1, q2, kho.danh_ba(q2)[0]["id"])
+    dh.lam_moi()
+    dh.nut_loc["dang"].click()
+    assert dh.ds_dang.count() == 1 and dh.ngan.currentWidget() is dh.ds_dang
     app.processEvents()
-    kho.ket_thuc_buoi(b)
+    dh._ket_thuc_buoi()                                     # còn máy đang gọi: ghi đến lúc này rồi đóng
+    assert kho.lay_buoi_goi(b)["so_cuoc"] == 2 and man.currentWidget() is tk
+    b2 = kho.tao_buoi_goi({"ten": "Trống", "ngay": luc.date(), "gio_bat_dau": f"{luc:%H:%M}", "phut_toan_buoi": 60,
+                           "phut_moi_cuoc": 5})
+    man.mo_buoi(b2)
+    dh._ket_thuc_buoi()                                     # buổi trống không lưu vào sổ
+    assert kho.lay_buoi_goi(b2) is None and man.currentWidget() is man.danh_sach
     cua_so.close()

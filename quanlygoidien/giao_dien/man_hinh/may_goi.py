@@ -42,7 +42,7 @@ class TheMay(QFrame):
         self.cuoc: dict | None = None
         self._muc = ""
         self._ti_le: float | None = None
-        self.vua_xong = ""
+        self.goi_y: dict | None = None      # người nên gọi tiếp ở máy này
         self.setObjectName("theMay")
         self.setFixedHeight(self.CAO)
         self.setMinimumWidth(210)
@@ -83,8 +83,8 @@ class TheMay(QFrame):
             n.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         self.dat(None, False)
 
-    def dat(self, cuoc: dict | None, bo_duoc: bool) -> None:
-        self.cuoc = cuoc
+    def dat(self, cuoc: dict | None, bo_duoc: bool, goi_y: dict | None = None) -> None:
+        self.cuoc, self.goi_y = cuoc, goi_y
         self.nut_bo.setVisible(cuoc is None and bo_duoc)
         self.nut_dung.setVisible(cuoc is not None)
         self.gio.setVisible(cuoc is not None)
@@ -94,8 +94,8 @@ class TheMay(QFrame):
             self.setToolTip("Bấm để xem đồng hồ lớn, thêm giờ, ghi chú")
             self.chay(datetime.now())
         else:
-            self.dong1.setText("Bấm để chọn chiến sĩ")
-            self.dong2.setText(self.vua_xong or "Máy đang rảnh")
+            self.dong1.setText(goi_y["ho_ten"] if goi_y else "Bấm để chọn chiến sĩ")
+            self.dong2.setText(f"Gọi tiếp theo · {goi_y['ky_hieu_don_vi']}" if goi_y else "Máy đang rảnh")
             self.setToolTip("")
             self._ti_le = None
             self._to("ranh")

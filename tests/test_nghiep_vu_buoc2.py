@@ -54,7 +54,7 @@ def test_danh_gia_goi():
     hom_nay = date(2026, 12, 23)
     assert thong_ke.danh_gia_goi(0, 0, None, hom_nay).muc == "chua_co"
     on = thong_ke.danh_gia_goi(8, 8 * 300, "2026-12-20T19:00:00", hom_nay)
-    assert on.muc == "on" and "TB 5:00/cuộc" in on.chu and "2,0 cuộc/tuần" in on.chu
+    assert on.muc == "on" and "TB 5:00/cuộc" in on.chu and "8 cuộc trong 4 tuần qua" in on.chu
     assert thong_ke.danh_gia_goi(1, 300, "2026-12-08T19:00:00", hom_nay).muc == "chu_y"
     assert thong_ke.danh_gia_goi(0, 0, "2026-11-20T19:00:00", hom_nay).muc == "canh_bao"
     assert thong_ke.danh_gia_goi(2, 2 * 900, "2026-12-22T19:00:00", hom_nay).muc == "chu_y"  # gọi dài

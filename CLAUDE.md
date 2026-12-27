@@ -44,18 +44,19 @@ Dữ liệu ở `du-lieu/so-goi-dien.db` tại gốc dự án; biến `QLGD_THU_
 
 | Thư mục / file | Vai trò | Phụ thuộc |
 |---|---|---|
-| `quanlygoidien/nghiep_vu` | `danh_muc.py` (mã ↔ nhãn), `thoi_gian.py`, `so_dien_thoai.py`, `bao_mat.py`, `van_ban.py` (`khoa_so_khop`, viết hoa họ tên), `don_vi.py` / `quan_nhan.py` (quy tắc, ValueError lời cho cán bộ), `thong_ke.py` (`danh_gia_goi`, ngưỡng), `nhap_lieu.py` (đọc Excel thông minh), `buoi_goi.py` (quy tắc buổi, `dong_ho`, `goi_nhieu`), `thong_ke_ky.py` (mọi phép gộp của màn Thống kê), `quan_tam.py` (dấu hiệu cần quan tâm). **Thuần Python, không I/O, không Qt.** | – |
+| `quanlygoidien/nghiep_vu` | `danh_muc.py` (mã ↔ nhãn), `thoi_gian.py`, `so_dien_thoai.py`, `bao_mat.py`, `van_ban.py` (`khoa_so_khop`, viết hoa họ tên), `don_vi.py` / `quan_nhan.py` (quy tắc, ValueError lời cho cán bộ), `thong_ke.py` (`danh_gia_goi`, ngưỡng), `nhap_lieu.py` (đọc Excel thông minh), `buoi_goi.py` (quy tắc buổi, `dong_ho`, `goi_nhieu`, `xep_nhom`, `NHOM_CHO`), `thong_ke_ky.py` (mọi phép gộp của màn Thống kê), `quan_tam.py` (dấu hiệu cần quan tâm). **Thuần Python, không I/O, không Qt.** | – |
 | `quanlygoidien/du_lieu` | `csdl.py` lược đồ + nâng cấp; `Kho` (`kho.py`) = `KhoCoSo` + `KhoDonVi` + `KhoQuanNhan` + `KhoBuoiGoi` + `KhoThongKe` + `KhoLichSu` – **mọi câu SQL**; `excel.py` (đọc .xlsx, tạo biểu mẫu); `sao_luu.py`; `du_lieu_mau.py` (tên giả) | nghiep_vu |
 | `quanlygoidien/bao_cao` | *(bước 5)* mẫu báo cáo → Excel / Word, lấy từ CheDoNgayTuan | du_lieu, nghiep_vu |
-| `quanlygoidien/giao_dien` | `chu_de.py` (màu, phông, QSS), `bieu_tuong.py` (Lucide tô màu), `thanh_phan.py`, `hop_thoai.py` (`HopThoai`, `hoi_xac_nhan`, `bao_loi`), `hieu_ung.py` (`thong_bao`, `hien_dan`, `dem_so`), `am_thanh.py` (`phat`, `bao_het_gio`), `danh_sach_nguoi.py` (danh sách dài vẽ bằng delegate), `bieu_do.py` (`BieuDoCot`, `BieuDoNgang`, `LuoiDamNhat` tự vẽ), `cua_so_chinh.py` (màn chào + `PHAN_HE`), `man_hinh/*` | tất cả |
+| `quanlygoidien/giao_dien` | `chu_de.py` (màu, phông, QSS), `bieu_tuong.py` (Lucide tô màu), `thanh_phan.py`, `hop_thoai.py` (`HopThoai`, `hoi_xac_nhan`, `bao_loi`), `hieu_ung.py` (`thong_bao`, `hien_dan`, `dem_so`), `am_thanh.py` (`phat`, `bao_het_gio`), `danh_sach_nguoi.py` (danh sách dài vẽ bằng delegate), `bieu_do.py` (`BieuDoCot`, `BieuDoNgang` tự vẽ), `cua_so_chinh.py` (màn chào + `PHAN_HE`), `man_hinh/*` | tất cả |
 | `quanlygoidien/cong_cu` | Công cụ phát triển chạy bằng `python -m` | tất cả |
 | `quanlygoidien/cau_hinh.py`, `ung_dung.py` | Đường dẫn dữ liệu / tài nguyên (hỗ trợ PyInstaller); khởi động app | |
 
 Chiều phụ thuộc một hướng: `giao_dien → bao_cao → du_lieu → nghiep_vu`. **Giao diện không viết SQL**, chỉ gọi `Kho`.
 
-Trạng thái phân hệ (bước 5 xong, chưa làm báo cáo Excel / Word và đăng nhập): màn chào, Tổng quan, Quân nhân (`quan_nhan.py`, `hop_thoai_quan_nhan.py`,
+Trạng thái phân hệ (bước 6 xong, chưa làm báo cáo Excel / Word và đăng nhập): màn chào, Tổng quan, Quân nhân (`quan_nhan.py`, `hop_thoai_quan_nhan.py`,
 `nhap_excel.py`), Đơn vị (`don_vi.py`), Buổi gọi (`buoi_goi.py` danh sách + tạo buổi, `dieu_hanh.py` màn điều hành,
-`may_goi.py` thẻ máy + mặt đồng hồ, `hop_thoai_goi.py`), Thống kê (`thong_ke.py`), Lịch sử
+`nhom_goi.py` dòng danh sách theo nhóm, `tong_ket_buoi.py` buổi đã kết thúc, `hop_thoai_chon_goi.py` chọn người gọi,
+`may_goi.py` thẻ máy + mặt đồng hồ, `hop_thoai_goi.py` cuộc đang gọi / đã ghi), Thống kê (`thong_ke.py`), Lịch sử
 (`lich_su.py`), Cài đặt (`cai_dat.py`); `buoi_dang_chay.py`: thẻ cam báo buổi đang diễn ra, hộp thoại khi tắt phần mềm.
 
 Sinh động: hỏi / báo bằng `hop_thoai.hoi_xac_nhan` / `bao_loi` (không dùng `QMessageBox`); kết quả bằng
@@ -78,6 +79,8 @@ Sinh động: hỏi / báo bằng `hop_thoai.hoi_xac_nhan` / `bao_loi` (không d
   **Không đổi mã đã lưu.**
 - Cuộc đang chạy = `ket_qua = 'dang_goi'` (không tính vào thống kê); đồng hồ luôn tính từ `bat_dau_luc`, không đếm trong
   bộ nhớ. "Buổi trước" = `Kho.buoi_truoc()` (buổi đã kết thúc gần nhất có cuộc gọi).
+- Nhóm người trong buổi: `Kho.theo_doi_buoi` trả sẵn `nhom` (`dang`, `da` hoặc mã `NHOM_CHO`) và thứ tự nên gọi; giao diện
+  không tự tính lại. Chỉ mở lại được buổi hôm nay / hôm qua (cuộc ghi thêm mang ngày giờ hiện tại).
 - Đổi lược đồ: tăng `PHIEN_BAN_LUOC_DO`, viết bước nâng cấp trong `csdl._nang_cap()` (không xoá dữ liệu cũ), thêm test.
 - Nhiều lệnh ghi liên quan: dùng `with kho.giao_dich() as kn:`.
 
@@ -101,6 +104,7 @@ Xem `docs/02-kien-truc-va-giao-dien.md`. Tóm tắt:
   chỉ cho bảng / danh sách / ô chọn (Windows gán phông riêng). Chữ thường đậm vừa (Medium), ô bảng tạo bằng `o_bang()`.
 - Biểu đồ: một màu xanh `XANH_BIEU_DO`, phần đang xem tô `CAM`, in trị số cạnh hình, chú giải khi rê chuột. Không ghép xanh
   lá với cam làm hai loại số liệu ngang hàng (người mù màu khó phân biệt), không vẽ hai trục.
+- Giao diện gọn: một màn ít con số, ít biểu đồ; số liệu phụ để ở chú giải khi rê chuột. Xưng "đồng chí" khi đếm người.
 - Bo góc 10 px (thẻ) / 8 px (nút, ô nhập), viền 1 px, gần như không đổ bóng.
 - Biểu tượng: `bieu_tuong.icon(ten, mau)` / `anh(...)`, file SVG Lucide trong `tai_nguyen/bieu_tuong`. Thêm biểu tượng:
   chép từ gói npm `lucide-static` (`icons/<tên>.svg`), xoá dòng chú thích `@license`. Không dùng emoji làm biểu tượng.

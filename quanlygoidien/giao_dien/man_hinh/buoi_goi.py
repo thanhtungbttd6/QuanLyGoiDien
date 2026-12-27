@@ -1,4 +1,4 @@
-"""Phân hệ Buổi gọi: danh sách các buổi, hộp thoại tạo / sửa buổi, chuyển sang màn điều hành."""
+"""Phân hệ Buổi gọi: danh sách các buổi, hộp thoại tạo / sửa buổi, chuyển sang màn điều hành hoặc màn tổng kết."""
 
 from __future__ import annotations
 
@@ -15,10 +15,11 @@ from quanlygoidien.giao_dien.chu_de import M, phong
 from quanlygoidien.giao_dien.hop_thoai import HopThoai, bao_loi, hoi_xac_nhan, nhan_tieu_de_truong
 from quanlygoidien.giao_dien.man_hinh.co_so import ManHinh
 from quanlygoidien.giao_dien.man_hinh.dieu_hanh import ManHinhDieuHanh
+from quanlygoidien.giao_dien.man_hinh.tong_ket_buoi import ManHinhTongKetBuoi
 from quanlygoidien.giao_dien.thanh_phan import Chip, NutBieuTuong, The, TrangThaiTrong, nut, o_bang, tao_bang
 from quanlygoidien.nghiep_vu import buoi_goi as quy_tac
 from quanlygoidien.nghiep_vu.danh_muc import TRANG_THAI_BUOI_GOI
-from quanlygoidien.nghiep_vu.thoi_gian import dinh_dang_ngay, dinh_dang_thoi_luong_chu
+from quanlygoidien.nghiep_vu.thoi_gian import dinh_dang_ngay, dinh_dang_thoi_luong
 
 
 class HopThoaiBuoiGoi(HopThoai):
@@ -120,12 +121,13 @@ class ManHinhDanhSachBuoi(ManHinh):
 
     def __init__(self, kho: Kho, parent=None):
         super().__init__(kho, parent)
-        self.tieu_de.them_nut(nut("Tạo buổi gọi", "chinh", "plus")).clicked.connect(self.tao)
+        self.nut_tao = self.tieu_de.them_nut(nut("Tạo buổi gọi", "chinh", "plus"))
+        self.nut_tao.clicked.connect(self.tao)
         self.the = The(le=16)
-        self.bang = tao_bang(["Buổi gọi", "Thời gian", "Trạng thái", "Đã gọi", "Số cuộc", "Tổng thời gian", ""],
+        self.bang = tao_bang(["Buổi gọi", "Thời gian", "Đã gọi", "Bình quân mỗi cuộc", "Trạng thái", ""],
                              cot_gian=0)
         self.bang.verticalHeader().setDefaultSectionSize(48)
-        for i, rong in ((1, 290), (2, 140), (3, 100), (4, 90), (5, 150), (6, 60)):
+        for i, rong in ((1, 230), (2, 130), (3, 180), (4, 150), (5, 60)):
             self.bang.setColumnWidth(i, rong)
         self.bang.setMinimumHeight(480)
         self.bang.setWordWrap(False)
@@ -141,14 +143,17 @@ class ManHinhDanhSachBuoi(ManHinh):
 
     def lam_moi(self) -> None:
         self._ds = self.kho.buoi_goi_gan_day(self.SO_BUOI)
+        dang = self.kho.buoi_dang_dien_ra()
+        self.nut_tao.setText(" Về buổi đang gọi" if dang else " Tạo buổi gọi")
         self.bang.setVisible(bool(self._ds))
         self.trong.setVisible(not self._ds)
         self.bang.setRowCount(len(self._ds))
         for r, b in enumerate(self._ds):
             dau, cuoi = quy_tac.khung_gio(b)
             for c, chu in enumerate((
-                    b["ten"], f"{dinh_dang_ngay(dau.date())}, {dau:%H:%M} – {cuoi:%H:%M}", "",
-                    f"{b['so_nguoi']} người", str(b["so_cuoc"]), dinh_dang_thoi_luong_chu(b["tong_giay"]), "")):
+                    b["ten"], f"{dinh_dang_ngay(dau.date(), False)}, {dau:%H:%M} – {cuoi:%H:%M}",
+                    f"{b['so_nguoi']} đồng chí", dinh_dang_thoi_luong(b["tong_giay"] / b["so_cuoc"]) if b["so_cuoc"] else "—",
+                    "", "")):
                 self.bang.setItem(r, c, o_bang(chu, dam=c == 0))
             o = QWidget()
             h = QHBoxLayout(o)
@@ -156,13 +161,13 @@ class ManHinhDanhSachBuoi(ManHinh):
             h.addWidget(Chip(TRANG_THAI_BUOI_GOI[b["trang_thai"]], "cam" if b["trang_thai"] == "dang_dien_ra" else "xam"))
             h.addStretch(1)
             o.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
-            self.bang.setCellWidget(r, 2, o)
-            if b["so_cuoc"]:
-                self.bang.removeCellWidget(r, 6)
+            self.bang.setCellWidget(r, 4, o)
+            if b["so_cuoc"] or b["trang_thai"] == "dang_dien_ra":
+                self.bang.removeCellWidget(r, 5)
             else:
                 xoa = NutBieuTuong("trash-2", "Xoá buổi chưa có cuộc gọi", xoa=True)
                 xoa.clicked.connect(lambda _=False, x=b: self._xoa(x))
-                self.bang.setCellWidget(r, 6, xoa)
+                self.bang.setCellWidget(r, 5, xoa)
 
     def _xoa(self, b: dict) -> None:
         if not hoi_xac_nhan(self, f"Xoá buổi \"{b['ten']}\"?", "Buổi này chưa có cuộc gọi nào.", "Xoá buổi",
@@ -178,23 +183,25 @@ class ManHinhDanhSachBuoi(ManHinh):
 
 
 class ManHinhBuoiGoi(QStackedWidget):
-    """Vào phân hệ: có buổi đang diễn ra thì mở ngay màn điều hành, không thì danh sách buổi."""
+    """Danh sách buổi → màn điều hành (buổi đang diễn ra) hoặc màn tổng kết (buổi đã kết thúc)."""
 
     def __init__(self, kho: Kho, parent=None):
         super().__init__(parent)
         self.kho = kho
         kho.don_cuoc_treo()
+        kho.don_buoi_bo_quen()
         self.danh_sach = ManHinhDanhSachBuoi(kho)
         self.dieu_hanh = ManHinhDieuHanh(kho)    # buổi đang diễn ra: đồng hồ, âm báo luôn chạy
-        self.xem_lai = ManHinhDieuHanh(kho)      # buổi đã kết thúc, mở xem không ảnh hưởng buổi đang diễn ra
-        for w in (self.danh_sach, self.dieu_hanh, self.xem_lai):
+        self.tong_ket = ManHinhTongKetBuoi(kho)  # buổi đã kết thúc, mở xem không ảnh hưởng buổi đang diễn ra
+        for w in (self.danh_sach, self.dieu_hanh, self.tong_ket):
             self.addWidget(w)
         self.danh_sach.mo.connect(self.mo_buoi)
         self.danh_sach.tao.connect(self.tao_buoi)
-        for w in (self.dieu_hanh, self.xem_lai):
+        for w in (self.dieu_hanh, self.tong_ket):
             w.quay_lai.connect(self._ve_danh_sach)
-            w.sua_buoi.connect(self._sua)
-            w.da_mo_lai.connect(self.mo_buoi)
+        self.dieu_hanh.sua_buoi.connect(self._sua)
+        self.dieu_hanh.da_ket_thuc.connect(self.mo_buoi)
+        self.tong_ket.da_mo_lai.connect(self.mo_buoi)
         dang = kho.buoi_dang_dien_ra()
         if dang:
             self.mo_buoi(dang["id"])   # đồng hồ và âm báo chạy cả khi cán bộ đang ở phân hệ khác
@@ -205,7 +212,8 @@ class ManHinhBuoiGoi(QStackedWidget):
     def nap_lai(self) -> None:
         """Sau khi khôi phục sổ từ bản sao lưu: quên buổi đang mở, nạp lại từ đầu."""
         self.kho.don_cuoc_treo()
-        for w in (self.dieu_hanh, self.xem_lai):
+        self.kho.don_buoi_bo_quen()
+        for w in (self.dieu_hanh, self.tong_ket):
             w.buoi = None
         self._ve_danh_sach()
         dang = self.kho.buoi_dang_dien_ra()
@@ -218,7 +226,7 @@ class ManHinhBuoiGoi(QStackedWidget):
 
     def mo_buoi(self, buoi_id: int) -> None:
         dien_ra = self.kho.lay_buoi_goi(buoi_id)["trang_thai"] == "dang_dien_ra"
-        man = self.dieu_hanh if dien_ra else self.xem_lai
+        man = self.dieu_hanh if dien_ra else self.tong_ket
         man.nap(buoi_id)
         self.setCurrentWidget(man)
 
@@ -226,13 +234,12 @@ class ManHinhBuoiGoi(QStackedWidget):
         dang = self.kho.buoi_dang_dien_ra()
         if dang:
             self.mo_buoi(dang["id"])
-            hieu_ung.thong_bao(self, "thong_tin", "Đang có buổi gọi diễn ra",
-                               f"Kết thúc buổi \"{dang['ten']}\" trước khi tạo buổi mới.")
             return
         hop = HopThoaiBuoiGoi(self.window(), self.kho)
         if hop.exec():
             self.mo_buoi(hop.buoi_id)
-            hieu_ung.thong_bao(self, "thanh_cong", "Đã mở buổi gọi", "Bấm Thêm Máy 1 để bắt đầu.")
+            hieu_ung.thong_bao(self, "thanh_cong", "Đã mở buổi gọi", "Bấm vào máy để gọi người được gợi ý."
+                               if self.dieu_hanh.may else "Bấm Thêm Máy 1 để bắt đầu.")
 
     def _sua(self, buoi_id: int) -> None:
         if HopThoaiBuoiGoi(self.window(), self.kho, self.kho.lay_buoi_goi(buoi_id)).exec():

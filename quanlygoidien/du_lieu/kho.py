@@ -44,13 +44,12 @@ class Kho(KhoThongKe, KhoBuoiGoi, KhoLichSu, KhoDonVi):
         )
         return {
             "quan_so": quan_so,
-            "nguoi_than": mot("SELECT COUNT(*) FROM nguoi_than WHERE dang_dung = 1"
-                              f" AND quan_nhan_id IN {LA_CHIEN_SI}"),
             "cuoc_goi_tuan": mot("SELECT COUNT(*)" + trong_tuan, tu, den),
-            "thoi_luong_tuan": mot("SELECT SUM(thoi_luong)" + trong_tuan, tu, den),
+            # tổng thời gian tuần chia đều cho số chiến sĩ đang công tác, kể cả người chưa gọi
+            "binh_quan_giay_tuan": mot("SELECT SUM(thoi_luong)" + trong_tuan + " AND quan_nhan_id IN (SELECT id"
+                                       " FROM quan_nhan WHERE trang_thai = 'dang_cong_tac')", tu, den) / (quan_so or 1),
             "da_goi_tuan": da_goi_tuan,
             "chua_goi_tuan": max(0, quan_so - da_goi_tuan),
-            "buoi_goi_tuan": mot("SELECT COUNT(*) FROM buoi_goi WHERE ngay BETWEEN ? AND ?", tu, cuoi_tuan.isoformat()),
         }
 
     def can_chu_y(self, so: int = 6, hom_nay: date | None = None) -> list[dict]:

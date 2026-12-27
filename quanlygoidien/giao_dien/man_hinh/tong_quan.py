@@ -13,7 +13,7 @@ from quanlygoidien.giao_dien import bieu_tuong, hieu_ung
 from quanlygoidien.giao_dien.chu_de import M, phong
 from quanlygoidien.giao_dien.man_hinh.co_so import ManHinh
 from quanlygoidien.giao_dien.thanh_phan import The, TheChiSo, TrangThaiTrong, nut
-from quanlygoidien.nghiep_vu.thoi_gian import dinh_dang_ngay, dinh_dang_thoi_luong_chu, tuan_chua
+from quanlygoidien.nghiep_vu.thoi_gian import dinh_dang_ngay, dinh_dang_phut, tuan_chua
 
 
 class ManHinhTongQuan(ManHinh):
@@ -64,15 +64,16 @@ class ManHinhTongQuan(ManHinh):
         )
         self.tieu_de.mo_ta.show()
         so = self.kho.so_lieu_tong_quan(hom_nay)
-        self.the_quan_so.dat(so["quan_so"], f"{so['nguoi_than']} số người thân đã đăng ký")
-        self.the_cuoc_goi.dat(so["cuoc_goi_tuan"], f"{so['buoi_goi_tuan']} buổi · {dinh_dang_thoi_luong_chu(so['thoi_luong_tuan'])}")
+        self.nut_buoi_moi.setText(" Về buổi đang gọi" if self.kho.buoi_dang_dien_ra() else " Tạo buổi gọi")
+        self.the_quan_so.dat(so["quan_so"], "Đồng chí")
+        self.the_cuoc_goi.dat(so["cuoc_goi_tuan"], f"Bình quân {dinh_dang_phut(so['binh_quan_giay_tuan'])}/đồng chí")
         truoc = self.kho.chua_goi_buoi_truoc()
         if truoc:
-            self.the_buoi_truoc.dat(truoc["so_chua"], f"{truoc['buoi']['ten']} · {truoc['buoi']['so_nguoi']} người đã gọi")
+            self.the_buoi_truoc.dat(truoc["so_chua"], truoc["buoi"]["ten"])
             hieu_ung.dem_so(self.the_buoi_truoc.so, truoc["so_chua"])
         else:
             self.the_buoi_truoc.dat("—", "chưa có buổi gọi nào")
-        self.the_chua_goi.dat(so["chua_goi_tuan"], f"{so['da_goi_tuan']} chiến sĩ đã gọi")
+        self.the_chua_goi.dat(so["chua_goi_tuan"], f"{so['da_goi_tuan']} đồng chí đã gọi")
         for the, khoa in ((self.the_quan_so, "quan_so"), (self.the_cuoc_goi, "cuoc_goi_tuan"),
                           (self.the_chua_goi, "chua_goi_tuan")):
             hieu_ung.dem_so(the.so, so[khoa])
@@ -98,7 +99,7 @@ class ManHinhTongQuan(ManHinh):
         dong = [_DongDanhSach("calendar-days", "xanh", b["ten"],
                               f"{dinh_dang_ngay(date.fromisoformat(b['ngay']))} · {b['gio_bat_dau']}"
                               + (f" – {b['gio_ket_thuc']}" if b["gio_ket_thuc"] else ""),
-                              f"{b['so_nguoi']} người · {dinh_dang_thoi_luong_chu(b['tong_giay'])}")
+                              "Đang diễn ra" if b["trang_thai"] == "dang_dien_ra" else f"{b['so_nguoi']} đồng chí")
                 for b in ds]
         for d, b in zip(dong, ds):
             d.setCursor(Qt.CursorShape.PointingHandCursor)

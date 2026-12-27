@@ -39,6 +39,11 @@ def dinh_dang_thoi_luong_chu(giay: int | float | None) -> str:
     return " ".join(phan) or "0 phút"
 
 
+def dinh_dang_phut(giay: int | float | None) -> str:
+    """Số phút bình quân: 455 → ``7,6 phút``; 600 → ``10 phút``."""
+    return f"{(giay or 0) / 60:.1f}".replace(".", ",").removesuffix(",0") + " phút"
+
+
 def so_giay_giua(bat_dau: str | datetime, ket_thuc: str | datetime) -> int:
     if isinstance(bat_dau, str):
         bat_dau = datetime.fromisoformat(bat_dau)
@@ -71,3 +76,9 @@ def so_ngay_tu(moc: date | str | None, hom_nay: date) -> int | None:
     if isinstance(moc, str):
         moc = date.fromisoformat(moc[:10])
     return (hom_nay - moc).days
+
+
+def cach_day(so_ngay: int | None) -> str:
+    """Chữ cho số ngày từ lần gọi gần nhất."""
+    return ("Chưa gọi lần nào" if so_ngay is None else "Hôm nay" if so_ngay <= 0 else "Hôm qua" if so_ngay == 1
+            else f"{so_ngay} ngày trước")

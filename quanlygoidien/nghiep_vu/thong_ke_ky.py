@@ -18,7 +18,6 @@ from quanlygoidien.nghiep_vu.thoi_gian import thang_chua, tuan_chua
 
 LOAI_KY = {"buoi": "Buổi", "tuan": "Tuần", "thang": "Tháng", "tat_ca": "Toàn bộ"}
 KY_TRUOC = {"buoi": "buổi trước", "tuan": "tuần trước", "thang": "tháng trước"}
-MUC_THOI_LUONG = [(0, 2), (2, 4), (4, 6), (6, 8), (8, 10), (10, None)]    # phút
 
 
 @dataclass(frozen=True)
@@ -116,6 +115,21 @@ def tom_tat(cuoc: list[Cuoc], quan_so: int) -> TomTat:
                   len(da), sum(c.giay for c in da), len(cuoc) - len(da))
 
 
+def nhan_dinh(ky: Ky, s: TomTat, thieu: list[tuple[str, int]], hom_nay: date) -> str:
+    """Một câu đọc là nắm được tình hình kỳ đang xem. ``thieu``: (đơn vị, số người chưa gọi)."""
+    khi = {"buoi": "trong buổi này", "tuan": "trong tuần này", "thang": "trong tháng này"}.get(ky.loai, "từ khi dùng sổ")
+    if ky.loai in ("tuan", "thang") and ky.den < hom_nay:
+        khi = khi.replace("này", "đó")
+    if not s.quan_so:
+        return "Đơn vị chưa có chiến sĩ nào."
+    if not s.chua_goi:
+        return f"Cả {s.quan_so} đồng chí đều đã gọi về nhà {khi}."
+    chu = f"Còn {s.chua_goi}/{s.quan_so} đồng chí chưa gọi về nhà {khi}"
+    nhieu = max((n for _t, n in thieu), default=0)
+    o = [t for t, n in thieu if n == nhieu]
+    return chu + (f", nhiều nhất ở {o[0]} ({nhieu} đồng chí)." if len(thieu) > 1 and len(o) == 1 else ".")
+
+
 def theo_ky(cuoc: list[Cuoc], cac_ky_: list[Ky], quan_so: int) -> list[tuple[Ky, TomTat]]:
     """Số liệu từng kỳ cho biểu đồ diễn biến (duyệt danh sách cuộc một lần)."""
     ro: dict[int, list[Cuoc]] = defaultdict(list)
@@ -163,33 +177,6 @@ def dong_don_vi(cay: list[dict], chon: int | None) -> list[DongDonVi]:
     if goc["so_chien_si"]:
         ds.insert(0, DongDonVi(goc["id"], f"Trực thuộc {goc['ky_hieu']}" if con else goc["ten"], {goc["id"]}))
     return ds
-
-
-def phan_bo_so_cuoc(nguoi: list["Nguoi"]) -> list[tuple[str, int]]:
-    """Bao nhiêu người có 0, 1, 2, 3, 4, từ 5 cuộc trong kỳ."""
-    dem = Counter(min(n.so_cuoc, 5) for n in nguoi)
-    cao = max([i for i in dem if dem[i]], default=0)
-    return [("5+" if i == 5 else str(i), dem[i]) for i in range(max(cao, 2) + 1)]
-
-
-def phan_bo_thoi_luong(cuoc: list[Cuoc]) -> list[tuple[str, int]]:
-    """Bao nhiêu cuộc dài dưới 2 phút, 2–4 phút…"""
-    dem = [0] * len(MUC_THOI_LUONG)
-    for c in cuoc:
-        if c.da_goi:
-            dem[min(c.giay // 120, len(dem) - 1)] += 1
-    nhan = [f"trên {a}" if b is None else f"dưới {b}" if a == 0 else f"{a}–{b}" for a, b in MUC_THOI_LUONG]
-    return list(zip(nhan, dem))
-
-
-def theo_quan_he(cuoc: list[Cuoc]) -> list[tuple[str, int, int]]:
-    """(mã quan hệ, số cuộc, tổng giây), nhiều trước."""
-    so, giay = Counter(), Counter()
-    for c in cuoc:
-        if c.da_goi:
-            so[c.quan_he] += 1
-            giay[c.quan_he] += c.giay
-    return [(q, n, giay[q]) for q, n in so.most_common()]
 
 
 @dataclass

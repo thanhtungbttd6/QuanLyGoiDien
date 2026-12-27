@@ -54,7 +54,7 @@ def test_can_bo_khong_tinh_vao_goi(kho):
     kho._kn.commit()
     assert kho.cuoc_goi_thong_ke() == [] and kho.lay_buoi_goi(b)["so_cuoc"] == 0
     so = kho.so_lieu_tong_quan(NGAY)
-    assert (so["quan_so"], so["cuoc_goi_tuan"], so["nguoi_than"]) == (1, 0, 1)
+    assert (so["quan_so"], so["cuoc_goi_tuan"], so["binh_quan_giay_tuan"]) == (1, 0, 0)
     assert len(kho.danh_sach_quan_nhan()) == 2                    # hồ sơ cán bộ vẫn còn
     assert kho.cay_don_vi()[0]["so_chien_si_tong"] == 1 and kho.cay_don_vi()[0]["quan_so_tong"] == 2
 
@@ -125,7 +125,7 @@ def test_man_lich_su(kho, cua_so):
     w.mo("lich_su")
     man = w.man_hinh["lich_su"]
     can = [q for q in kho.danh_sach_quan_tam() if q["dau_hieu"]]
-    assert man.ds.count() == len(can) >= 6 and man.n_ten.text() == can[0]["ho_ten"]
+    assert man.ds.count() == len(can) == 2 and man.n_ten.text() == can[0]["ho_ten"]
     on = next(q for q in kho.danh_sach_quan_tam() if not q["dau_hieu"])
     w._xem_chien_si(on["id"])
     assert man.n_ten.text() == on["ho_ten"] and man.ds_cuoc.count() == len(kho.cuoc_goi_cua_nguoi(on["id"]))
@@ -193,4 +193,4 @@ def test_cat_so_cu(tmp_path, monkeypatch):
     du_lieu_mau.nap(k)
     k.dong()
     cu = sao_luu.cat_so_cu(dd)
-    assert cu.exists() and not dd.exists() and sao_luu.xem_ban_sao(cu)["quan_nhan"] > 40
+    assert cu.exists() and not dd.exists() and sao_luu.xem_ban_sao(cu)["quan_nhan"] == 35

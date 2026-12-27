@@ -15,6 +15,16 @@ PHUT_TOAN_BUOI_TOI_DA = 6 * 60
 PHUT_MOI_CUOC_TOI_DA = 60
 GIAY_SAP_HET = 30             # còn từng này giây thì thẻ máy chuyển hổ phách
 GIO_COI_LA_TREO = 3           # cuộc "đang gọi" lâu hơn: phần mềm đã tắt giữa chừng
+GIO_BUOI_BO_QUEN = 6          # buổi quá giờ kết thúc lâu hơn: phần mềm tắt đột ngột, tự đóng khi mở lại
+NGAY_DUOC_MO_LAI = 1          # chỉ mở lại buổi của hôm nay, hôm qua: cuộc ghi thêm luôn mang ngày giờ hiện tại
+
+# Các nhóm người CHỜ gọi trong buổi, theo thứ tự nên gọi: mã → (tên nhóm, vì sao)
+NHOM_CHO = {
+    "goi_lai": ("Cần gọi lại", "gia đình chưa nghe máy"),
+    "uu_tien": ("Ưu tiên gọi trước", "buổi trước chưa được gọi"),
+    "lan_luot": ("Gọi lần lượt", ""),
+    "nhuong": ("Nên nhường lượt", "tuần này đã gọi nhiều"),
+}
 
 
 def goi_y_ten(luc: datetime) -> str:
@@ -73,3 +83,26 @@ def dong_ho(cuoc: dict, luc: datetime) -> DongHo:
 def goi_nhieu(so_cuoc_tuan: int, binh_quan_tuan: float) -> bool:
     """Gọi nhiều trong tuần: từ 2 cuộc trở lên và ít nhất gấp rưỡi bình quân toàn đơn vị."""
     return so_cuoc_tuan >= 2 and so_cuoc_tuan >= 1.5 * binh_quan_tuan
+
+
+def xep_nhom(q: dict, co_buoi_truoc: bool) -> str:
+    """Chiến sĩ đang ở nhóm nào trong buổi: ``dang`` (đang gọi), ``da`` (đã gọi) hoặc một mã của ``NHOM_CHO``."""
+    if q["may"]:
+        return "dang"
+    if q["buoi_nay"][0]:
+        return "da"
+    if q["khong_nghe_luc"]:
+        return "goi_lai"
+    if co_buoi_truoc and not q["buoi_truoc"][0]:
+        return "uu_tien"
+    return "nhuong" if q["goi_nhieu"] else "lan_luot"
+
+
+def nguoi_tiep_theo(ds: list[dict], so: int) -> list[dict]:
+    """Gợi ý ``so`` người gọi tiếp cho các máy rảnh: đúng thứ tự nhóm chờ, đã có số người thân.
+    ``ds`` xếp như ``Kho.theo_doi_buoi``."""
+    return [q for q in ds if q["nhom"] in NHOM_CHO and q["so_nguoi_than"]][:so]
+
+
+def mo_lai_duoc(buoi: dict, hom_nay: date) -> bool:
+    return (hom_nay - date.fromisoformat(buoi["ngay"])).days <= NGAY_DUOC_MO_LAI

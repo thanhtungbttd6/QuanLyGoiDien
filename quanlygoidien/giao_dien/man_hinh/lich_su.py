@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import date
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
@@ -10,7 +10,6 @@ from PySide6.QtWidgets import QButtonGroup, QComboBox, QHBoxLayout, QLabel, QLin
 
 from quanlygoidien.du_lieu.kho import Kho
 from quanlygoidien.giao_dien import bieu_tuong, hieu_ung
-from quanlygoidien.giao_dien.bieu_do import BieuDoCot, Muc
 from quanlygoidien.giao_dien.chu_de import M, phong, phong_nhan, phong_tieu_de
 from quanlygoidien.giao_dien.danh_sach_nguoi import DanhSachNguoi, Dong
 from quanlygoidien.giao_dien.man_hinh.co_so import ManHinh, do_combo_don_vi
@@ -19,16 +18,11 @@ from quanlygoidien.giao_dien.man_hinh.may_goi import ten_nguoi_nghe
 from quanlygoidien.giao_dien.thanh_phan import The, TrangThaiTrong, nut
 from quanlygoidien.nghiep_vu import so_dien_thoai
 from quanlygoidien.nghiep_vu.danh_muc import KET_QUA_CUOC_GOI, NHAN_CAP_BAC, QUAN_HE
-from quanlygoidien.nghiep_vu.thoi_gian import THU, dinh_dang_thoi_luong, tuan_chua
+from quanlygoidien.nghiep_vu.thoi_gian import THU, cach_day, dinh_dang_thoi_luong
 from quanlygoidien.nghiep_vu.van_ban import khoa_so_khop
 
-SO_TUAN = 8
 _TONG = {"canh_bao": "do", "chu_y": "ho_phach", "on": "xam"}
 _NEN = {"canh_bao": (M.DO_NHAT, M.DO), "chu_y": (M.HO_PHACH_NHAT, M.HO_PHACH), "on": (M.XANH_NHAT, M.XANH_DAM)}
-
-
-def _cach_day(so_ngay: int | None) -> str:
-    return "Chưa gọi lần nào" if so_ngay is None else "Hôm nay" if so_ngay <= 0 else f"{so_ngay} ngày trước"
 
 
 class _SoLieu(QWidget):
@@ -138,13 +132,6 @@ class ManHinhLichSu(ManHinh):
             so.addWidget(s, 1)
         cot.addLayout(so)
 
-        self.n_tuan = n = QLabel(f"Số cuộc mỗi tuần, {SO_TUAN} tuần gần nhất")
-        n.setFont(phong_nhan(12.5))
-        n.setStyleSheet(f"color: {M.CHU_PHU};")
-        cot.addWidget(n)
-        self.bieu_do = BieuDoCot(110)
-        cot.addWidget(self.bieu_do)
-
         ghi = QHBoxLayout()
         ghi.setSpacing(8)
         self.o_ghi_chu = QLineEdit()
@@ -203,7 +190,7 @@ class ManHinhLichSu(ManHinh):
         self.b_tat_ca.setText(f"Tất cả {len(ds)}")
         ds = can if self.b_can.isChecked() else ds
         self.ds.dat([Dong(q["id"], q["ho_ten"], f"{q['ky_hieu_don_vi']} · "
-                          + (q["dau_hieu"][0].ngan if q["dau_hieu"] else f"gọi {_cach_day(q['so_ngay']).lower()}"
+                          + (q["dau_hieu"][0].ngan if q["dau_hieu"] else f"gọi {cach_day(q['so_ngay']).lower()}"
                              if q["so_ngay"] is not None else "chưa có cuộc gọi"),
                           _TONG[q["muc_quan_tam"]], goi_y="\n".join(d.chu for d in q["dau_hieu"])) for q in ds])
         self.ngan_ds.setCurrentIndex(0 if ds else 1)
@@ -229,7 +216,7 @@ class ManHinhLichSu(ManHinh):
         nen, mau = _NEN[q["muc_quan_tam"]]
         self.n_dau_hieu.setText("\n".join(d.chu for d in q["dau_hieu"]) or "Gọi về nhà bình thường")
         self.n_dau_hieu.setStyleSheet(f"background: {nen}; color: {mau}; border-radius: 8px; padding: 10px 14px;")
-        self.s_gan.gia_tri.setText(_cach_day(q["so_ngay"]))
+        self.s_gan.gia_tri.setText(cach_day(q["so_ngay"]))
         so, giay = q["so_cuoc_ky"], q["tong_giay_ky"]
         self.s_thang.gia_tri.setText(f"{so} cuộc, TB {dinh_dang_thoi_luong(giay / so)}" if so else "0 cuộc")
         da = [c for c in self._cuoc if c["ket_qua"] == "da_goi"]
@@ -238,24 +225,12 @@ class ManHinhLichSu(ManHinh):
             dem[c["quan_he"]] = dem.get(c["quan_he"], 0) + 1
         nhieu = max(dem, key=dem.get, default=None)
         self.s_ai.gia_tri.setText(f"{QUAN_HE.get(nhieu, 'Khác')} ({dem[nhieu]}/{len(da)} cuộc)" if nhieu is not None else "—")
-        self._ve_tuan(da)
         if doi_nguoi or not self.b_luu.isEnabled():     # đang gõ dở ghi chú thì giữ nguyên
             self.o_ghi_chu.setText(q["ghi_chu"])
         self._doi_ghi_chu()
-        for w in (self.n_tuan, self.bieu_do, self.ds_cuoc):
-            w.setVisible(bool(self._cuoc))
+        self.ds_cuoc.setVisible(bool(self._cuoc))
         self.chua_co.setVisible(not self._cuoc)
         self.ds_cuoc.dat([self._dong_cuoc(c) for c in self._cuoc])
-
-    def _ve_tuan(self, da: list[dict]) -> None:
-        dau, _ = tuan_chua(date.today())
-        muc = []
-        for i in reversed(range(SO_TUAN)):
-            tu = dau - timedelta(days=7 * i)
-            den = tu + timedelta(days=6)
-            so = sum(1 for c in da if tu.isoformat() <= c["bat_dau_luc"][:10] <= den.isoformat())
-            muc.append(Muc(f"{tu:%d/%m}", so, str(so), f"Tuần {tu:%d/%m} – {den:%d/%m}: {so} cuộc", noi=i == 0))
-        self.bieu_do.dat(muc)
 
     @staticmethod
     def _dong_cuoc(c: dict) -> Dong:

@@ -46,11 +46,9 @@ def test_so_lieu_tong_quan(kho):
     kn.commit()
     so = kho.so_lieu_tong_quan(date(2026, 12, 23))
     assert so["quan_so"] == 2
-    assert so["nguoi_than"] == 1
     assert so["cuoc_goi_tuan"] == 1
-    assert so["thoi_luong_tuan"] == 240
+    assert so["binh_quan_giay_tuan"] == 120                       # 240 giây / 2 chiến sĩ
     assert so["da_goi_tuan"] == 1 and so["chua_goi_tuan"] == 1
-    assert so["buoi_goi_tuan"] == 1
 
 
 def test_rang_buoc_khoa_ngoai(kho):

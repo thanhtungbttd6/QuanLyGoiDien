@@ -63,7 +63,6 @@ def _chup_thong_ke(cua_so, kho, ra: Path) -> None:
                           ("tat-ca", "tat_ca", None)):
         man.loai.nut[loai].click()
         man.o_don_vi.setCurrentIndex(max(0, man.o_don_vi.findData(dv)))
-        man.nhom.nut["chua" if loai != "tat_ca" else "nhieu"].click()
         _cho(600)
         man.than.parentWidget().grab().save(str(ra / f"40-thong-ke-{ten}.png"))
 
@@ -73,7 +72,8 @@ def _chup_buoi_goi(cua_so, kho, ra: Path) -> None:
     from datetime import datetime, timedelta
 
     from quanlygoidien.giao_dien.man_hinh.buoi_goi import HopThoaiBuoiGoi
-    from quanlygoidien.giao_dien.man_hinh.hop_thoai_goi import HopThoaiChonGoi, HopThoaiDangGoi
+    from quanlygoidien.giao_dien.man_hinh.hop_thoai_chon_goi import HopThoaiChonGoi
+    from quanlygoidien.giao_dien.man_hinh.hop_thoai_goi import HopThoaiDangGoi
     _cho(3600)   # chờ thông báo trước tự ẩn
     _chup_kem_hop_thoai(cua_so, HopThoaiBuoiGoi(cua_so, kho), ra / "30-tao-buoi.png")
     from quanlygoidien.nghiep_vu.buoi_goi import goi_y_ten
@@ -82,6 +82,10 @@ def _chup_buoi_goi(cua_so, kho, ra: Path) -> None:
     buoi = kho.tao_buoi_goi({"ten": goi_y_ten(luc), "ngay": dau.date(), "gio_bat_dau": f"{dau:%H:%M}",
                              "phut_toan_buoi": 60, "phut_moi_cuoc": 5})
     man = cua_so.man_hinh["buoi_goi"]
+    man.mo_buoi(kho.buoi_truoc()["id"])
+    cua_so.mo("buoi_goi")
+    _cho(500)
+    cua_so.grab().save(str(ra / "39-tong-ket.png"))
     man.mo_buoi(buoi)
     cua_so.mo("buoi_goi")
     _cho(500)
@@ -100,7 +104,7 @@ def _chup_buoi_goi(cua_so, kho, ra: Path) -> None:
     cua_so.grab().save(str(ra / "38-het-gio.png"))
     _cho(3400)
     cua_so.grab().save(str(ra / "32-dieu-hanh.png"))
-    for ma in ("da", "nhieu", "so"):
+    for ma in ("dang", "da"):
         man.dieu_hanh.nut_loc[ma].click()
         _cho(80)
         cua_so.grab().save(str(ra / f"33-loc-{ma}.png"))
@@ -161,7 +165,7 @@ def main(argv: list[str] | None = None) -> int:
         cua_so.grab().save(str(thu_muc_ra / f"{so:02d}-{ma}.png"))
 
     cua_so.mo("lich_su")
-    for dong in (3, 7):             # gọi thưa hẳn; có ghi chú
+    for dong in (0, 1):
         cua_so.man_hinh["lich_su"].ds.setCurrentRow(dong)
         _cho(700)
         cua_so.grab().save(str(thu_muc_ra / f"45-lich-su-{dong}.png"))
@@ -184,7 +188,7 @@ def main(argv: list[str] | None = None) -> int:
     _chup_thong_ke(cua_so, kho, thu_muc_ra)
     _chup_buoi_goi(cua_so, kho, thu_muc_ra)
     cua_so.mo("lich_su")
-    cua_so.man_hinh["lich_su"].ds.setCurrentRow(3)
+    cua_so.man_hinh["lich_su"].ds.setCurrentRow(1)
     _cho(700)
     cua_so.grab().save(str(thu_muc_ra / "52-lich-su-1366.png"))
     print(f"Đã lưu ảnh vào {thu_muc_ra.resolve()}")

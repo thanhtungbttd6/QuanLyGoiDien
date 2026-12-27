@@ -88,9 +88,16 @@ def test_nhap_lo_va_bieu_mau(kho, tmp_path):
 def test_du_lieu_mau(kho):
     du_lieu_mau.nap(kho)
     so = kho.dem_quan_nhan()
-    assert 40 <= so <= 50
+    assert so == 35
     du_lieu_mau.nap(kho)                                         # lần hai không nạp chồng
     assert kho.dem_quan_nhan() == so
-    assert kho.buoi_goi_gan_day(3)
-    assert kho.can_chu_y(hom_nay=date.today())[0]["dau_hieu"][0].chu == "Chưa gọi về nhà lần nào"
-    assert all(q["la_chien_si"] for q in kho.danh_sach_quan_tam())
+    ds = kho.danh_sach_quan_nhan()
+    assert all(q["la_chien_si"] and q["so_nguoi_than"] >= 2 for q in ds) and len({q["ho_ten"] for q in ds}) == 35
+    buoi = kho.buoi_goi_gan_day(9)
+    assert len(buoi) == 5 and all(b["trang_thai"] == "da_ket_thuc" and 23 <= b["so_nguoi"] <= 27 for b in buoi)
+    assert max((date.today() - date.fromisoformat(q["lan_goi_cuoi"][:10])).days for q in ds) <= 7
+    assert sum(q["so_cuoc"] >= 3 for q in ds) >= 30 and min(q["so_cuoc"] for q in ds) >= 2
+    assert all(d.chu.startswith("Ghi chú") for q in kho.can_chu_y() for d in q["dau_hieu"])
+    chong = kho._kn.execute("SELECT COUNT(*) FROM cuoc_goi a JOIN cuoc_goi b ON a.buoi_goi_id = b.buoi_goi_id"
+                            " AND a.may = b.may AND a.id < b.id AND a.ket_thuc_luc > b.bat_dau_luc").fetchone()[0]
+    assert chong == 0                                            # một máy không gọi hai người cùng lúc

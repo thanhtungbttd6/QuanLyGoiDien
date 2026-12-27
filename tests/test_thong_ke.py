@@ -30,10 +30,12 @@ def test_tom_tat_va_theo_ky():
     assert [t.so_cuoc for _k, t in ds] == [1, 3]                 # Chủ nhật thuộc tuần trước
 
 
-def test_phan_bo():
-    dem = dict(tk.phan_bo_thoi_luong([_c(1, T2, g) for g in (119, 120, 599, 600, 4000)]))
-    assert dem == {"dưới 2": 1, "2–4": 1, "4–6": 0, "6–8": 0, "8–10": 1, "trên 10": 2}
-    assert tk.theo_quan_he([_c(1, T2, 10, qh="bo"), _c(1, T2, 20), _c(1, T2, 30)]) == [("me", 2, 50), ("bo", 1, 10)]
+def test_nhan_dinh():
+    ky, chu = tk.ky_tuan(T2), lambda *a: tk.nhan_dinh(*a, T2)  # noqa: E731
+    assert chu(ky, tk.TomTat(35, 35), []) == "Cả 35 đồng chí đều đã gọi về nhà trong tuần này."
+    s = tk.TomTat(35, 32)
+    assert chu(ky, s, [("b1", 1), ("b2", 2)]) == "Còn 3/35 đồng chí chưa gọi về nhà trong tuần này, nhiều nhất ở b2 (2 đồng chí)."
+    assert chu(tk.ky_tuan(T2 - timedelta(days=7)), s, [("b1", 1), ("b2", 1)]).endswith("trong tuần đó.")
 
 
 def test_theo_nguoi_xep_nhom():
@@ -41,7 +43,6 @@ def test_theo_nguoi_xep_nhom():
     cuoc = [_c(1, T2)] + [_c(2, T2)] * 3 + [_c(3, T2)] * 6       # bình quân 2,5
     ds = tk.theo_nguoi(qn, cuoc)
     assert [n.nhom for n in ds] == ["chua", "it", "vua", "nhieu"]
-    assert tk.phan_bo_so_cuoc(ds) == [("0", 1), ("1", 1), ("2", 0), ("3", 1), ("4", 0), ("5+", 1)]
 
 
 def test_dong_don_vi(kho):
@@ -60,7 +61,7 @@ def test_man_thong_ke(kho):
     from quanlygoidien.ung_dung import tao_app
     app = tao_app(["kiem-thu"])
     from quanlygoidien.du_lieu import du_lieu_mau
-    from quanlygoidien.giao_dien.man_hinh.thong_ke import DO, ManHinhThongKe
+    from quanlygoidien.giao_dien.man_hinh.thong_ke import ManHinhThongKe
     man = ManHinhThongKe(kho)
     man.resize(1100, 800)
     man.show()
@@ -72,23 +73,24 @@ def test_man_thong_ke(kho):
     man.lam_moi()
     app.processEvents()
     chien_si = len(kho.danh_sach_quan_nhan(chi_chien_si=True))
-    assert chien_si < kho.dem_quan_nhan()
+    man.loai.nut["buoi"].click()
     buoi = kho.buoi_goi_gan_day(1)[0]
     assert man.s_nguoi.so.text() == f"{buoi['so_nguoi']}/{chien_si}"
     assert man.s_cuoc.so.text() == str(buoi["so_cuoc"])
     tong = kho._kn.execute("SELECT COUNT(*) FROM cuoc_goi WHERE ket_qua = 'da_goi'").fetchone()[0]
     man.loai.nut["tat_ca"].click()
     assert man.s_cuoc.so.text() == str(tong)
-    assert sum(m.gia_tri for m in man.b_quan_he.muc) == tong == sum(m.gia_tri for m in man.b_dai.muc)
-    assert sum(m.gia_tri for m in man.b_so_cuoc.muc) == chien_si == sum(m.toi_da for m in man.b_don_vi.muc)
-    man.o_do.setCurrentIndex(1)
-    assert man.b_buoi.muc[-1].gia_tri == buoi["so_cuoc"] and len(DO) == 3
+    assert sum(m.toi_da for m in man.b_don_vi.muc) == chien_si == sum(m.gia_tri for m in man.b_don_vi.muc)
+    assert man.nhan_dinh.text() == "Cả 35 đồng chí đều đã gọi về nhà từ khi dùng sổ."
+    assert man.nhom.dang() == "tat_ca" and man.bang.rowCount() == 35     # không ai chưa gọi: hiện mọi người
+    assert [m.gia_tri for m in man.b_cot.muc] == [b["so_nguoi"] for b in kho.buoi_goi_gan_day(5)[::-1]]
 
-    man.b_tuan.bam.emit(0)                                        # bấm cột tuần → xem đúng tuần đó
-    assert man.loai.dang() == "tuan" and man._ky_dang().tu == man._ve_tuan[0].tu
+    man.b_cot.bam.emit(0)                                         # bấm cột → xem đúng buổi đó
+    assert man.loai.dang() == "buoi" and man._ky_dang().buoi_id == kho.buoi_goi_gan_day(5)[-1]["id"]
+    assert man.nhom.dang() == "chua" and man.bang.rowCount() == 35 - 24 and man.nhan_dinh.text().startswith("Còn 11/35")
     ma = next(m.ma for m in man.b_don_vi.muc if m.nhan == "Trung đội 2")
     man.b_don_vi.bam.emit(ma)
-    assert man.o_don_vi.currentData() == ma and man.s_nguoi.so.text().endswith("/12")
+    assert man.o_don_vi.currentData() == ma and man.s_nguoi.so.text().endswith("/10")
     for b in man.nhom.nut.values():
         b.click()
     app.processEvents()

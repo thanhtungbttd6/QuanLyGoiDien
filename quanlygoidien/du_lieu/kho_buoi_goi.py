@@ -62,15 +62,17 @@ class KhoBuoiGoi(KhoCoSo):
         return {"buoi": buoi, "so_chua": chua}
 
     def tao_buoi_goi(self, du_lieu: dict) -> int:
-        """Tạo và mở buổi gọi ngay. Mỗi lúc chỉ một buổi đang diễn ra."""
+        """Tạo và mở buổi gọi ngay, sẵn số máy như buổi gần nhất. Mỗi lúc chỉ một buổi đang diễn ra."""
         b = quy_tac.kiem_tra_buoi_goi(du_lieu)
         dang = self.buoi_dang_dien_ra()
         if dang:
             raise ValueError(f"Buổi \"{dang['ten']}\" đang diễn ra. Hãy kết thúc buổi đó trước khi tạo buổi mới.")
+        gan = self.buoi_goi_gan_day(1)
         with self.giao_dich() as kn:
             buoi_id = kn.execute(
                 "INSERT INTO buoi_goi(ten, ngay, gio_bat_dau, gio_ket_thuc, thoi_luong_cho_phep, trang_thai,"
-                " bat_dau_luc) VALUES (?, ?, ?, ?, ?, 'dang_dien_ra', ?)", (*b.values(), _iso(None))).lastrowid
+                " bat_dau_luc, so_may) VALUES (?, ?, ?, ?, ?, 'dang_dien_ra', ?, ?)",
+                (*b.values(), _iso(None), gan[0]["so_may"] if gan else 0)).lastrowid
             self._ghi_nhat_ky(kn, "them", "buoi_goi", buoi_id, b["ten"])
         return buoi_id
 
@@ -106,7 +108,19 @@ class KhoBuoiGoi(KhoCoSo):
             self._ghi_nhat_ky(kn, "huy", "buoi_goi", buoi_id, f"{buoi['ten']}, {so} cuộc")
         return so
 
-    def mo_lai_buoi(self, buoi_id: int) -> None:
+    def don_buoi_bo_quen(self, luc: datetime | None = None) -> int:
+        """Buổi còn mở từ lần tắt máy đột ngột trước đó: đóng lại để không lẫn cuộc gọi mới vào buổi cũ."""
+        luc, so = luc or datetime.now(), 0
+        for d in self._kn.execute("SELECT * FROM buoi_goi WHERE trang_thai = 'dang_dien_ra'").fetchall():
+            if luc - quy_tac.khung_gio(dict(d))[1] > timedelta(hours=quy_tac.GIO_BUOI_BO_QUEN) \
+                    and not self.cuoc_dang_goi(d["id"]):
+                self.ket_thuc_buoi(d["id"])
+                so += 1
+        return so
+
+    def mo_lai_buoi(self, buoi_id: int, hom_nay: date | None = None) -> None:
+        if not quy_tac.mo_lai_duoc(self.lay_buoi_goi(buoi_id), hom_nay or date.today()):
+            raise ValueError("Chỉ mở lại được buổi của hôm nay hoặc hôm qua. Hãy tạo buổi gọi mới.")
         dang = self.buoi_dang_dien_ra()
         if dang and dang["id"] != buoi_id:
             raise ValueError(f"Buổi \"{dang['ten']}\" đang diễn ra. Hãy kết thúc buổi đó trước.")
@@ -248,7 +262,8 @@ class KhoBuoiGoi(KhoCoSo):
     def theo_doi_buoi(self, buoi_id: int, hom_nay: date | None = None) -> list[dict]:
         """Mỗi chiến sĩ đang công tác, người cần ưu tiên trước (lâu chưa gọi nhất). Thêm vào dòng của
         ``danh_sach_quan_nhan``: ``buoi_nay`` / ``buoi_truoc`` / ``tuan`` = (số cuộc, tổng giây), ``may`` (đang gọi ở
-        máy nào), ``goi_nhieu``."""
+        máy nào), ``khong_nghe_luc`` (lần gần nhất trong buổi gia đình không nghe máy), ``goi_nhieu``, ``nhom``
+        (``quy_tac.xep_nhom``)."""
         buoi = self.lay_buoi_goi(buoi_id)
         truoc = self.buoi_truoc(buoi)
         dau, cuoi = tuan_chua(date.fromisoformat(buoi["ngay"]))
@@ -261,6 +276,9 @@ class KhoBuoiGoi(KhoCoSo):
         nay = gop("buoi_goi_id = ?", buoi_id)
         cu = gop("buoi_goi_id = ?", truoc["id"]) if truoc else {}
         tuan = gop("bat_dau_luc BETWEEN ? AND ?", dau.isoformat(), cuoi.isoformat() + "T23:59:59")
+        khong_nghe = dict(self._kn.execute(
+            "SELECT quan_nhan_id, MAX(bat_dau_luc) FROM cuoc_goi WHERE buoi_goi_id = ?"
+            " AND ket_qua IN ('khong_nghe_may', 'khong_lien_lac_duoc') GROUP BY quan_nhan_id", (buoi_id,)).fetchall())
         may = {c["quan_nhan_id"]: m for m, c in self.cuoc_dang_goi(buoi_id).items()}
         ds = self.danh_sach_quan_nhan(hom_nay=hom_nay, chi_chien_si=True)
         tb = sum(tuan.get(q["id"], (0, 0))[0] for q in ds) / len(ds) if ds else 0
@@ -268,5 +286,8 @@ class KhoBuoiGoi(KhoCoSo):
             q["buoi_nay"], q["buoi_truoc"] = nay.get(q["id"], (0, 0)), cu.get(q["id"], (0, 0))
             q["tuan"], q["may"] = tuan.get(q["id"], (0, 0)), may.get(q["id"])
             q["goi_nhieu"] = quy_tac.goi_nhieu(q["tuan"][0], tb)
-        ds.sort(key=lambda q: q["lan_goi_cuoi"] or "")
+            q["khong_nghe_luc"] = khong_nghe.get(q["id"])
+            q["nhom"] = quy_tac.xep_nhom(q, truoc is not None)
+        thu_tu = {n: i for i, n in enumerate(quy_tac.NHOM_CHO)}
+        ds.sort(key=lambda q: (thu_tu.get(q["nhom"], len(thu_tu)), q["lan_goi_cuoi"] or ""))
         return ds
