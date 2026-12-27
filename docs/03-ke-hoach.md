@@ -6,19 +6,20 @@ Mỗi bước là một pull request chạy được ngay. Đánh dấu ✅ khi 
 |---|---|---|
 | 1 | **Nền tảng**: README, CLAUDE.md, tài liệu; lược đồ CSDL; hệ thiết kế "Ngà & Cam", phông chữ, biểu tượng; cửa sổ chính với 7 phân hệ; màn Tổng quan khung; kiểm thử, công cụ chụp giao diện | ✅ |
 | 2 | **Đơn vị & quân nhân**: màn chào; cây đơn vị; danh sách quân nhân (STT, Họ tên + nhắc thời gian gọi bình quân, CB, CV, ĐV, sửa / xoá bằng biểu tượng); hồ sơ + danh bạ người thân; nhập Excel thông minh; hộp thoại, thông báo, hiệu ứng, âm thanh; dữ liệu mẫu tên giả (`--du-lieu-mau`) | ✅ |
-| 3 | **Buổi gọi**: tạo buổi (tên, thời gian toàn buổi, mỗi cuộc), tối đa 8 máy, chọn chiến sĩ và người thân (thêm mới tại chỗ), đếm ngược / bấm giờ có báo hết giờ, bảng theo dõi so buổi trước và tuần | ✅ |
+| 3 | **Buổi gọi**: tạo buổi (tên, thời gian toàn buổi), tối đa 8 máy, chọn chiến sĩ và người thân (thêm mới tại chỗ), đếm ngược / bấm giờ có báo hết giờ, bảng theo dõi so buổi trước và tuần | ✅ |
 | 4 | **Thống kê**: theo buổi / tuần / tháng / toàn bộ, theo đơn vị; biểu đồ; bảng chưa gọi, gọi ít, gọi nhiều | ✅ |
 | 5 | **Lịch sử cuộc gọi** (theo chiến sĩ, cần quan tâm), **Cài đặt**, sao lưu / khôi phục; chỉ tính chiến sĩ; thẻ báo buổi đang diễn ra | ✅ |
-| 5b | **Báo cáo** Excel / Word, đăng nhập | ⬜ |
 | 6 | **Tinh gọn, siết logic**: chia nhóm người gọi, gợi ý người tiếp theo, tổng kết buổi, thống kê ít biểu đồ, dữ liệu mẫu 35 chiến sĩ | ✅ |
-| 7 | **Đóng gói**: file .exe (PyInstaller) qua GitHub Actions, hướng dẫn sử dụng | ⬜ |
+| 7 | **Xuất báo cáo** Word / Excel theo buổi, tuần, tháng, toàn bộ và theo đơn vị | ✅ |
+| 8 | **Đăng nhập** | ⬜ |
+| 9 | **Đóng gói**: file .exe (PyInstaller) qua GitHub Actions, hướng dẫn sử dụng | ⬜ |
 
 ## Tận dụng từ dự án cũ
 
 | Nguồn | Phần | Dùng ở bước |
 |---|---|---|
 | CheDoNgayTuan | Khung gói Python, `cau_hinh.py`, `csdl.py` nâng cấp lược đồ, `bao_mat.py`, pytest offscreen, `chup_giao_dien` | 1 (đã dùng) |
-| CheDoNgayTuan | `bao_cao/` (mô hình văn bản hành chính → Excel / Word), `cong_cu/dong_goi_demo.py`, workflow đóng gói | 5b, 7 |
+| CheDoNgayTuan | `bao_cao/` (mô hình văn bản hành chính → Excel / Word), `cong_cu/dong_goi_demo.py`, workflow đóng gói | 7, 9 |
 | VisitMilitary | Mô hình tổ chức đại đội / trung đội / tiểu đội hoả lực, quy tắc quản lý chiến sĩ, biểu mẫu Excel nhập danh sách | 2 |
 | VisitMilitary | Vòng đời đợt thăm → buổi gọi, đăng ký dự kiến → danh sách dự kiến, tổng hợp theo đơn vị | 3, 4 |
 
@@ -83,3 +84,13 @@ Mỗi bước là một pull request chạy được ngay. Đánh dấu ✅ khi 
 - **Logic**: buổi mới bày sẵn số máy như buổi trước; kết thúc buổi khi còn máy đang gọi thì ghi thời gian đến lúc đó; buổi
   trống không lưu vào sổ; chỉ mở lại buổi hôm nay, hôm qua; buổi bị bỏ quên quá 6 giờ (máy tắt đột ngột) tự đóng khi mở lại.
 - **Dữ liệu mẫu**: 35 chiến sĩ, 5 buổi đã kết thúc, ai cũng có cuộc gọi trong 3 ngày gần nhất.
+
+## Bước 7 – đã làm
+
+- **Báo cáo** (`bao_cao/`): `noi_dung.lap(kho, ky, don_vi_id)` gộp số liệu bằng `thong_ke_ky` nên khớp màn Thống kê; `word.py`
+  theo thể thức văn bản hành chính, phụ lục sổ ghi cuộc gọi ở trang ngang; `excel.py` ba trang: Báo cáo, Từng người, Sổ ghi
+  cuộc gọi (số, ngày giờ là giá trị thật để tính tiếp; chữ bắt đầu bằng "=" không thành công thức).
+- **Nút Xuất báo cáo** ở Thống kê (đúng kỳ, đơn vị đang xem) và ở buổi đã kết thúc, mở `man_hinh/xuat_bao_cao.py`. Phần thể
+  thức, thư mục lưu nhớ cho lần sau. Có thể bỏ sổ ghi từng cuộc khi không muốn gửi số điện thoại, ghi chú đi.
+- **Tạo buổi gọi** bỏ ô thời gian mỗi cuộc: lấy theo Cài đặt; sửa buổi giữ thời gian cũ; vẫn đổi được cho từng cuộc.
+- Chưa có biểu mẫu báo cáo riêng của đơn vị; khi có thì sửa `word.py`, `excel.py`.

@@ -16,10 +16,11 @@ from quanlygoidien.giao_dien.hop_thoai import bao_loi
 from quanlygoidien.giao_dien.man_hinh.co_so import ManHinh
 from quanlygoidien.giao_dien.man_hinh.hop_thoai_goi import HopThoaiCuocDaGhi
 from quanlygoidien.giao_dien.man_hinh.may_goi import ten_nguoi_nghe
+from quanlygoidien.giao_dien.man_hinh.xuat_bao_cao import HopThoaiXuatBaoCao
 from quanlygoidien.giao_dien.thanh_phan import The, TheChiSo, TrangThaiTrong, nut
 from quanlygoidien.nghiep_vu.buoi_goi import khung_gio, mo_lai_duoc
 from quanlygoidien.nghiep_vu.thoi_gian import dinh_dang_ngay, dinh_dang_thoi_luong
-from quanlygoidien.nghiep_vu.thong_ke_ky import dong_don_vi
+from quanlygoidien.nghiep_vu.thong_ke_ky import dong_don_vi, ky_buoi
 
 SO_GHI_CHU = 4
 
@@ -39,6 +40,9 @@ class ManHinhTongKetBuoi(ManHinh):
         self.tieu_de.them_nut(nut("Danh sách buổi", "nhe", "arrow-left")).clicked.connect(self.quay_lai)
         self.nut_mo_lai = self.tieu_de.them_nut(nut("Mở lại để ghi thêm", "", "play"))
         self.nut_mo_lai.clicked.connect(self._mo_lai)
+        self.nut_xuat = self.tieu_de.them_nut(nut("Xuất báo cáo", "chinh", "file-down"))
+        self.nut_xuat.clicked.connect(
+            lambda: HopThoaiXuatBaoCao(self.window(), self.kho, ky_buoi(self.buoi)).exec())
 
         so = QHBoxLayout()
         so.setSpacing(16)

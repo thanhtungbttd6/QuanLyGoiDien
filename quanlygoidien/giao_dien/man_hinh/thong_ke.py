@@ -14,6 +14,7 @@ from quanlygoidien.du_lieu.kho import Kho
 from quanlygoidien.giao_dien.bieu_do import BieuDoCot, BieuDoNgang, Muc
 from quanlygoidien.giao_dien.chu_de import M, phong
 from quanlygoidien.giao_dien.man_hinh.co_so import ManHinh, do_combo_don_vi
+from quanlygoidien.giao_dien.man_hinh.xuat_bao_cao import HopThoaiXuatBaoCao
 from quanlygoidien.giao_dien.thanh_phan import NutBieuTuong, The, TheChiSo, TrangThaiTrong, nut, o_bang, tao_bang
 from quanlygoidien.nghiep_vu import thong_ke_ky as tk
 from quanlygoidien.nghiep_vu.danh_muc import QUAN_HE
@@ -78,6 +79,8 @@ class ManHinhThongKe(ManHinh):
         self._nguoi: list[tk.Nguoi] = []
         self._dang_nap = False
         self._nhom_muon = "chua"        # nhóm cán bộ chọn xem; nhóm đó trống thì tạm hiện Tất cả
+        self.nut_xuat = self.tieu_de.them_nut(nut("Xuất báo cáo", "chinh", "file-down"))
+        self.nut_xuat.clicked.connect(self._xuat_bao_cao)
         self.than.setSpacing(16)
         self.than.addWidget(self._hang_loc())
 
@@ -179,6 +182,7 @@ class ManHinhThongKe(ManHinh):
         co = any(c.da_goi for c in self._cuoc)
         self.trong.setVisible(not co)
         self.noi_dung.setVisible(co)
+        self.nut_xuat.setVisible(co)
         self._dang_nap = True
         do_combo_don_vi(self.o_don_vi, self.kho, "Toàn đại đội", self.o_don_vi.currentData(), chien_si=True)
         self._dang_nap = False
@@ -209,6 +213,12 @@ class ManHinhThongKe(ManHinh):
         for w in (self.n_lui, self.n_toi):
             w.setVisible(loai != "tat_ca")
         self._ve()
+
+    def _xuat_bao_cao(self) -> None:
+        """Xuất đúng kỳ và đơn vị đang xem."""
+        ky = self._ky_dang()
+        if ky:
+            HopThoaiXuatBaoCao(self.window(), self.kho, ky, self.o_don_vi.currentData()).exec()
 
     def _nhay(self, i: int) -> None:
         """Bấm một cột: xem đúng buổi / tuần đó."""

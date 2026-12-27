@@ -22,3 +22,13 @@ class KhoThongKe(KhoCoSo):
         """Mọi buổi (id, tên, ngày), cũ trước."""
         return [dict(d) for d in self._kn.execute(
             "SELECT id, ten, ngay FROM buoi_goi ORDER BY ngay, gio_bat_dau, id")]
+
+    def so_goi_dien(self, tu: date, den: date, buoi_id: int | None = None) -> list[dict]:
+        """Sổ ghi từng cuộc của chiến sĩ trong khoảng ngày (hoặc của một buổi), gọi trước ở trên."""
+        dk, ts = (("c.buoi_goi_id = ?", (buoi_id,)) if buoi_id is not None else
+                  ("substr(c.bat_dau_luc, 1, 10) BETWEEN ? AND ?", (tu.isoformat(), den.isoformat())))
+        return [dict(d) for d in self._kn.execute(
+            "SELECT c.bat_dau_luc, c.thoi_luong, c.ket_qua, c.quan_he, c.ten_nguoi_nghe, c.so_dien_thoai, c.ghi_chu,"
+            " c.quan_nhan_id, q.ho_ten, q.don_vi_id FROM cuoc_goi c JOIN quan_nhan q ON q.id = c.quan_nhan_id"
+            f" WHERE {dk} AND c.ket_qua NOT IN ('dang_goi', 'huy') AND q.id IN {LA_CHIEN_SI}"
+            " ORDER BY c.bat_dau_luc, c.id", ts)]

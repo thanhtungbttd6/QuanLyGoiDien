@@ -61,7 +61,7 @@ class ManHinhCaiDat(ManHinh):
         self.o_toan = self._o_so(5, quy_tac.PHUT_TOAN_BUOI_TOI_DA, " phút", "phut_toan_buoi", 5)
         self.o_moi = self._o_so(1, quy_tac.PHUT_MOI_CUOC_TOI_DA, " phút", "phut_moi_cuoc")
         luoi.addWidget(self._the("Buổi gọi", [("Thời gian toàn buổi", self.o_toan), ("Mỗi cuộc gọi", self.o_moi)],
-                                 "Điền sẵn khi tạo buổi mới, vẫn sửa được cho từng buổi."), 0, 1)
+                                 "Dùng cho các buổi tạo mới. Khi chọn người gọi vẫn đổi được thời gian của riêng cuộc đó."), 0, 1)
 
         self.o_chu_y = self._o_so(2, 60, " ngày", "nguong_chu_y")
         self.o_canh_bao = self._o_so(3, 120, " ngày", "nguong_canh_bao")

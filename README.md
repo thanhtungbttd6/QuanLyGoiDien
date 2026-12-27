@@ -5,7 +5,7 @@
 ghi từng cuộc gọi với **đồng hồ đếm ngược / bấm giờ**, rồi **thống kê** ai chưa được gọi, ai gọi ít, gọi nhiều,
 gọi cho ai, tổng thời gian gọi theo ngày, tuần, tháng.
 
-> Phiên bản **0.6.0 – bước 6: tinh gọn giao diện, chia nhóm người gọi**. Đủ 7 phân hệ. Còn lại: báo cáo Excel / Word, đăng nhập,
+> Phiên bản **0.7.0 – bước 7: xuất báo cáo Word, Excel**. Đủ 7 phân hệ. Còn lại: đăng nhập,
 > đóng gói .exe theo [kế hoạch](docs/03-ke-hoach.md).
 
 ![Màn chào](docs/anh/00-chao.png)
@@ -19,6 +19,8 @@ gọi cho ai, tổng thời gian gọi theo ngày, tuần, tháng.
 ![Lịch sử cuộc gọi: ai cần quan tâm, chuyện gọi về nhà của từng chiến sĩ](docs/anh/08-lich-su.png)
 
 ![Thống kê: câu nhận định, ba con số, hai biểu đồ, chi tiết từng người](docs/anh/07-thong-ke.png)
+
+![Xuất báo cáo Word / Excel cho buổi, tuần, tháng đang xem](docs/anh/10-xuat-bao-cao.png)
 
 ![Danh sách quân nhân: dưới họ tên là nhắc thời gian gọi bình quân](docs/anh/03-quan-nhan.png)
 
@@ -34,6 +36,7 @@ gọi cho ai, tổng thời gian gọi theo ngày, tuần, tháng.
 | Quân nhân | Hồ sơ chiến sĩ, danh bạ người thân, nhập từ Excel (tự nhận cột, xem trước, báo dòng lỗi) | 2 ✅ |
 | Đơn vị | Đại đội, trung đội, tiểu đội, bộ phận (không cần tài khoản cho trung đội) | 2 ✅ |
 | Thống kê | Một câu nhận định, số người đã gọi, phút bình quân theo buổi / tuần / tháng, so sánh đơn vị, từng người | 4, 6 ✅ |
+| Báo cáo | File Word (thể thức văn bản hành chính) hoặc Excel cho buổi, tuần, tháng, từng đơn vị; kèm sổ ghi từng cuộc gọi | 7 ✅ |
 | Cài đặt | Tên đơn vị, cán bộ ghi sổ, thời gian mặc định, ngưỡng cần quan tâm, âm thanh, sao lưu / khôi phục | 5 ✅ |
 
 ## Cài đặt và chạy (Windows, PowerShell, Python 3.11 trở lên)

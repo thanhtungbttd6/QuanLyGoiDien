@@ -23,7 +23,7 @@ from quanlygoidien.nghiep_vu.thoi_gian import dinh_dang_ngay, dinh_dang_thoi_luo
 
 
 class HopThoaiBuoiGoi(HopThoai):
-    """Tên buổi, giờ bắt đầu, thời gian toàn buổi, thời gian mỗi cuộc."""
+    """Tên buổi, giờ bắt đầu, thời gian toàn buổi. Thời gian mỗi cuộc lấy theo Cài đặt (sửa buổi thì giữ như cũ)."""
 
     def __init__(self, cha, kho: Kho, buoi: dict | None = None):
         super().__init__(cha, "Sửa buổi gọi" if buoi else "Tạo buổi gọi", "phone-call", "cam", rong=560)
@@ -33,7 +33,7 @@ class HopThoaiBuoiGoi(HopThoai):
         self.ngay: date = dau.date()
         phut = int((cuoi - dau).total_seconds() // 60) if buoi else int(
             kho.lay_thong_tin("phut_toan_buoi", str(quy_tac.PHUT_TOAN_BUOI_MAC_DINH)))
-        moi_cuoc = buoi["thoi_luong_cho_phep"] // 60 if buoi else int(
+        self._moi_cuoc = buoi["thoi_luong_cho_phep"] // 60 if buoi else int(
             kho.lay_thong_tin("phut_moi_cuoc", str(quy_tac.PHUT_MOI_CUOC_MAC_DINH)))
 
         self.than.addWidget(nhan_tieu_de_truong("Tên buổi gọi"))
@@ -46,9 +46,7 @@ class HopThoaiBuoiGoi(HopThoai):
         self.o_gio = QTimeEdit(QTime(dau.hour, dau.minute))
         self.o_gio.setDisplayFormat("HH:mm")
         self.o_toan = self._o_phut(5, quy_tac.PHUT_TOAN_BUOI_TOI_DA, 5, phut)
-        self.o_moi = self._o_phut(1, quy_tac.PHUT_MOI_CUOC_TOI_DA, 1, moi_cuoc)
-        for nhan, o in (("Bắt đầu lúc", self.o_gio), ("Thời gian toàn buổi", self.o_toan),
-                        ("Mỗi cuộc gọi", self.o_moi)):
+        for nhan, o in (("Bắt đầu lúc", self.o_gio), ("Thời gian toàn buổi", self.o_toan)):
             cot = QVBoxLayout()
             cot.setSpacing(5)
             cot.addWidget(nhan_tieu_de_truong(nhan))
@@ -74,8 +72,7 @@ class HopThoaiBuoiGoi(HopThoai):
         self.tom_tat.setStyleSheet(f"background: {M.XANH_NHAT}; color: {M.XANH_DAM}; border-radius: 8px; padding: 10px 14px;")
         self.than.addWidget(self.tom_tat)
         self.o_gio.timeChanged.connect(self._tom_tat)
-        for o in (self.o_toan, self.o_moi):
-            o.valueChanged.connect(self._tom_tat)
+        self.o_toan.valueChanged.connect(self._tom_tat)
         self._tom_tat()
         self.them_nut(nut("Huỷ", "nhe")).clicked.connect(self.reject)
         luu = self.them_nut(nut("Lưu" if buoi else "Tạo và mở buổi gọi", "chinh", "check" if buoi else "play"))
@@ -95,12 +92,11 @@ class HopThoaiBuoiGoi(HopThoai):
     def _tom_tat(self, *_) -> None:
         dau = datetime(2000, 1, 1, self.o_gio.time().hour(), self.o_gio.time().minute())
         cuoi = dau + timedelta(minutes=self.o_toan.value())
-        self.tom_tat.setText(f"{dinh_dang_ngay(self.ngay)}, từ {dau:%H:%M} đến {cuoi:%H:%M}. "
-                             f"Mỗi máy gọi được khoảng {self.o_toan.value() // self.o_moi.value()} cuộc.")
+        self.tom_tat.setText(f"{dinh_dang_ngay(self.ngay)}, từ {dau:%H:%M} đến {cuoi:%H:%M}.")
 
     def luu(self) -> None:
         du_lieu = {"ten": self.o_ten.text(), "ngay": self.ngay, "gio_bat_dau": self.o_gio.time().toString("HH:mm"),
-                   "phut_toan_buoi": self.o_toan.value(), "phut_moi_cuoc": self.o_moi.value()}
+                   "phut_toan_buoi": self.o_toan.value(), "phut_moi_cuoc": min(self._moi_cuoc, self.o_toan.value())}
         try:
             if self.buoi_id:
                 self.kho.sua_buoi_goi(self.buoi_id, du_lieu)

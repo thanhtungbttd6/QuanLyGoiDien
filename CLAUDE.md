@@ -46,17 +46,17 @@ Dữ liệu ở `du-lieu/so-goi-dien.db` tại gốc dự án; biến `QLGD_THU_
 |---|---|---|
 | `quanlygoidien/nghiep_vu` | `danh_muc.py` (mã ↔ nhãn), `thoi_gian.py`, `so_dien_thoai.py`, `bao_mat.py`, `van_ban.py` (`khoa_so_khop`, viết hoa họ tên), `don_vi.py` / `quan_nhan.py` (quy tắc, ValueError lời cho cán bộ), `thong_ke.py` (`danh_gia_goi`, ngưỡng), `nhap_lieu.py` (đọc Excel thông minh), `buoi_goi.py` (quy tắc buổi, `dong_ho`, `goi_nhieu`, `xep_nhom`, `NHOM_CHO`), `thong_ke_ky.py` (mọi phép gộp của màn Thống kê), `quan_tam.py` (dấu hiệu cần quan tâm). **Thuần Python, không I/O, không Qt.** | – |
 | `quanlygoidien/du_lieu` | `csdl.py` lược đồ + nâng cấp; `Kho` (`kho.py`) = `KhoCoSo` + `KhoDonVi` + `KhoQuanNhan` + `KhoBuoiGoi` + `KhoThongKe` + `KhoLichSu` – **mọi câu SQL**; `excel.py` (đọc .xlsx, tạo biểu mẫu); `sao_luu.py`; `du_lieu_mau.py` (tên giả) | nghiep_vu |
-| `quanlygoidien/bao_cao` | *(bước 5)* mẫu báo cáo → Excel / Word, lấy từ CheDoNgayTuan | du_lieu, nghiep_vu |
+| `quanlygoidien/bao_cao` | `noi_dung.lap()` (số liệu → `BaoCao`), `mo_hinh.py`, `word.py`, `excel.py`, `xuat()` ghi file theo đuôi | du_lieu, nghiep_vu |
 | `quanlygoidien/giao_dien` | `chu_de.py` (màu, phông, QSS), `bieu_tuong.py` (Lucide tô màu), `thanh_phan.py`, `hop_thoai.py` (`HopThoai`, `hoi_xac_nhan`, `bao_loi`), `hieu_ung.py` (`thong_bao`, `hien_dan`, `dem_so`), `am_thanh.py` (`phat`, `bao_het_gio`), `danh_sach_nguoi.py` (danh sách dài vẽ bằng delegate), `bieu_do.py` (`BieuDoCot`, `BieuDoNgang` tự vẽ), `cua_so_chinh.py` (màn chào + `PHAN_HE`), `man_hinh/*` | tất cả |
 | `quanlygoidien/cong_cu` | Công cụ phát triển chạy bằng `python -m` | tất cả |
 | `quanlygoidien/cau_hinh.py`, `ung_dung.py` | Đường dẫn dữ liệu / tài nguyên (hỗ trợ PyInstaller); khởi động app | |
 
 Chiều phụ thuộc một hướng: `giao_dien → bao_cao → du_lieu → nghiep_vu`. **Giao diện không viết SQL**, chỉ gọi `Kho`.
 
-Trạng thái phân hệ (bước 6 xong, chưa làm báo cáo Excel / Word và đăng nhập): màn chào, Tổng quan, Quân nhân (`quan_nhan.py`, `hop_thoai_quan_nhan.py`,
+Trạng thái phân hệ (bước 7 xong, chưa làm đăng nhập và đóng gói): màn chào, Tổng quan, Quân nhân (`quan_nhan.py`, `hop_thoai_quan_nhan.py`,
 `nhap_excel.py`), Đơn vị (`don_vi.py`), Buổi gọi (`buoi_goi.py` danh sách + tạo buổi, `dieu_hanh.py` màn điều hành,
 `nhom_goi.py` dòng danh sách theo nhóm, `tong_ket_buoi.py` buổi đã kết thúc, `hop_thoai_chon_goi.py` chọn người gọi,
-`may_goi.py` thẻ máy + mặt đồng hồ, `hop_thoai_goi.py` cuộc đang gọi / đã ghi), Thống kê (`thong_ke.py`), Lịch sử
+`may_goi.py` thẻ máy + mặt đồng hồ, `hop_thoai_goi.py` cuộc đang gọi / đã ghi), Thống kê (`thong_ke.py`), `xuat_bao_cao.py` (hộp thoại dùng chung cho Thống kê và tổng kết buổi), Lịch sử
 (`lich_su.py`), Cài đặt (`cai_dat.py`); `buoi_dang_chay.py`: thẻ cam báo buổi đang diễn ra, hộp thoại khi tắt phần mềm.
 
 Sinh động: hỏi / báo bằng `hop_thoai.hoi_xac_nhan` / `bao_loi` (không dùng `QMessageBox`); kết quả bằng
@@ -74,7 +74,7 @@ Sinh động: hỏi / báo bằng `hop_thoai.hoi_xac_nhan` / `bao_loi` (không d
 - **Chỉ chiến sĩ được tính vào gọi điện**: `quan_nhan.la_chien_si`, cũng là hàm SQL; câu đếm cuộc gọi lọc bằng
   `LA_CHIEN_SI` (`kho_co_so.py`), danh sách dùng `danh_sach_quan_nhan(chi_chien_si=True)`.
 - Cài đặt lưu ở `thong_tin`: `can_bo_ghi_so`, `phut_toan_buoi`, `phut_moi_cuoc`, `nguong_chu_y`, `nguong_canh_bao`,
-  `am_thanh`, `sao_luu_luc`.
+  `am_thanh`, `sao_luu_luc`, `bao_cao_*` (thể thức, thư mục lưu lần trước). `phut_moi_cuoc` áp cho mọi buổi tạo mới.
 - Mã lưu CSDL là chuỗi không dấu ổn định (`da_goi`, `me`, `dem_nguoc`…); nhãn hiển thị lấy từ `danh_muc.py`.
   **Không đổi mã đã lưu.**
 - Cuộc đang chạy = `ket_qua = 'dang_goi'` (không tính vào thống kê); đồng hồ luôn tính từ `bat_dau_luc`, không đếm trong

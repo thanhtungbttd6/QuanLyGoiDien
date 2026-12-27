@@ -86,6 +86,9 @@ def _chup_buoi_goi(cua_so, kho, ra: Path) -> None:
     cua_so.mo("buoi_goi")
     _cho(500)
     cua_so.grab().save(str(ra / "39-tong-ket.png"))
+    from quanlygoidien.giao_dien.man_hinh.xuat_bao_cao import HopThoaiXuatBaoCao
+    from quanlygoidien.nghiep_vu.thong_ke_ky import ky_buoi
+    _chup_kem_hop_thoai(cua_so, HopThoaiXuatBaoCao(cua_so, kho, ky_buoi(kho.buoi_truoc())), ra / "53-xuat-bao-cao.png")
     man.mo_buoi(buoi)
     cua_so.mo("buoi_goi")
     _cho(500)

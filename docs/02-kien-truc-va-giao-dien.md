@@ -9,7 +9,7 @@ Cấu trúc theo dự án CheDoNgayTuan (đã chạy ổn, cùng kiểu ứng d�
 quanlygoidien/
 ├── nghiep_vu/     thuần Python: danh mục mã ↔ nhãn, thời gian, số điện thoại, mật khẩu, (bước 4) thống kê
 ├── du_lieu/       csdl.py (lược đồ + nâng cấp), kho.py (mọi truy vấn), (bước 2) du_lieu_mau.py
-├── bao_cao/       (bước 5) mẫu báo cáo → Excel / Word
+├── bao_cao/       nội dung báo cáo → Word / Excel
 ├── giao_dien/     chu_de.py, bieu_tuong.py, thanh_phan.py, cua_so_chinh.py, man_hinh/*
 ├── cong_cu/       công cụ phát triển (chup_giao_dien)
 └── tai_nguyen/    phông chữ, biểu tượng nhúng
