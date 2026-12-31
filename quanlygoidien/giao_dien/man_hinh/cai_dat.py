@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import sqlite3
 from datetime import datetime
 from pathlib import Path
@@ -51,6 +52,7 @@ class ManHinhCaiDat(ManHinh):
         luoi.setColumnStretch(1, 1)
 
         self.o_ten, self.o_can_bo = QLineEdit(), QLineEdit()
+        self.o_ten.setPlaceholderText("Ví dụ: Đại đội 1")
         self.o_can_bo.setPlaceholderText("Ví dụ: ctv Nguyễn Văn A")
         for o in (self.o_ten, self.o_can_bo):
             o.setMaxLength(80)
@@ -164,7 +166,8 @@ class ManHinhCaiDat(ManHinh):
     def lam_moi(self) -> None:
         self._dang_nap = True
         lay = self.kho.lay_thong_tin
-        self.o_ten.setText(self.kho.ten_don_vi())
+        ten = self.kho.ten_don_vi()
+        self.o_ten.setText("" if ten == self.kho.TEN_DAI_DOI_MAC_DINH else ten)      # chưa đặt tên: để ô trống
         self.o_can_bo.setText(self.kho.nguoi_dang_dung)
         self.o_toan.so.setValue(int(lay("phut_toan_buoi", str(quy_tac.PHUT_TOAN_BUOI_MAC_DINH))))
         self.o_moi.so.setValue(int(lay("phut_moi_cuoc", str(quy_tac.PHUT_MOI_CUOC_MAC_DINH))))
@@ -189,10 +192,11 @@ class ManHinhCaiDat(ManHinh):
         if ten == dd["ten"]:
             return
         if not ten:
-            self.o_ten.setText(dd["ten"])
+            self.lam_moi()
             return
         try:
-            self.kho.sua_don_vi(dd["id"], ten, dd["ky_hieu"])
+            so = re.search(r"\d+$", ten)            # đặt tên lần đầu: "Đại đội 3" → ký hiệu c3
+            self.kho.sua_don_vi(dd["id"], ten, f"c{so[0]}" if so and dd["ky_hieu"] == "c" else dd["ky_hieu"])
         except ValueError as loi:
             self.o_ten.setText(dd["ten"])
             bao_loi(self.window(), "Chưa đổi được tên", str(loi))

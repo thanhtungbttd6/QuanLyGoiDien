@@ -67,8 +67,9 @@ Dữ liệu lưu ở thư mục `du-lieu/` tại gốc dự án (không đưa l�
 
 ## Dữ liệu thật và dữ liệu mẫu
 
-Nút cuối thanh bên chuyển qua lại giữa hai sổ tách riêng: **dữ liệu thật** của đơn vị (`so-goi-dien.db`) và **dữ liệu mẫu**
-để trưng bày (`so-mau.db`, tên và số đều giả). Sổ mẫu tự dời ngày mỗi lần mở nên buổi gọi gần nhất luôn là tối qua.
+Nút nhỏ cạnh nút loa ở cuối thanh bên chuyển qua lại giữa hai sổ tách riêng: **dữ liệu thật** của đơn vị (`so-goi-dien.db`) và **dữ liệu mẫu**
+để trưng bày (`so-mau.db`, tên và số đều giả). Dữ liệu thật ban đầu trống
+hoàn toàn, đơn vị tự nhập. Sổ mẫu tự dời ngày mỗi lần mở nên buổi gọi gần nhất luôn là tối qua.
 
 ## Gửi phần mềm cho khách (Windows)
 

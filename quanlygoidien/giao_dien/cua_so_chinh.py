@@ -23,7 +23,6 @@ from quanlygoidien.giao_dien.man_hinh.lich_su import ManHinhLichSu
 from quanlygoidien.giao_dien.man_hinh.quan_nhan import ManHinhQuanNhan
 from quanlygoidien.giao_dien.man_hinh.thong_ke import ManHinhThongKe
 from quanlygoidien.giao_dien.man_hinh.tong_quan import ManHinhTongQuan
-from quanlygoidien.giao_dien.nut_doi_so import NutDoiSo
 from quanlygoidien.giao_dien.thanh_phan import NutDieuHuong
 
 # (mã, nhãn, biểu tượng Lucide, lớp màn hình). Thêm phân hệ: thêm một dòng ở đây.
@@ -143,20 +142,23 @@ class CuaSoChinh(QMainWindow):
             QShortcut(QKeySequence(f"Ctrl+{so}"), self, activated=lambda m=ma: self.mo(m))
         cot.addStretch(1)
 
-        self.nut_so = NutDoiSo(self.kho.la_mau)
-        self.nut_so.clicked.connect(lambda: self._doi_so("that" if self.kho.la_mau else "mau"))
-        cot.addWidget(self.nut_so)
-        cot.addSpacing(10)
         chan = QHBoxLayout()
         chan.setSpacing(6)
-        nhan = QLabel(f"Phiên bản {__version__}")
+        mau = self.kho.la_mau
+        nhan = QLabel("Dữ liệu mẫu" if mau else f"Phiên bản {__version__}")
         nhan.setFont(phong(11.5, QFont.Weight.Medium))
-        nhan.setStyleSheet(f"color: {M.XANH}; padding-left: 6px;")
+        nhan.setStyleSheet(f"color: {M.CAM_DAM if mau else M.XANH}; padding-left: 6px;")
         chan.addWidget(nhan, 1)
-        self.nut_am = QPushButton()
-        self.nut_am.setProperty("kieu", "bieu_tuong")
-        self.nut_am.setFixedSize(34, 34)
-        self.nut_am.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.nut_so, self.nut_am = QPushButton(), QPushButton()
+        for b in (self.nut_so, self.nut_am):
+            b.setProperty("kieu", "bieu_tuong")
+            b.setFixedSize(34, 34)
+            b.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.nut_so.setIcon(bieu_tuong.icon("database", M.CAM_DAM if mau else M.XANH, 16))
+        self.nut_so.setToolTip("Về dữ liệu thật" if mau else "Xem dữ liệu mẫu")
+        self.nut_so.setAccessibleName(self.nut_so.toolTip())
+        self.nut_so.clicked.connect(lambda: self._doi_so("that" if self.kho.la_mau else "mau"))
+        chan.addWidget(self.nut_so)
         self.nut_am.clicked.connect(self._doi_am_thanh)
         self._ve_nut_am()
         chan.addWidget(self.nut_am)

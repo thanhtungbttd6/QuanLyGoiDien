@@ -20,7 +20,7 @@ from quanlygoidien.nghiep_vu.thoi_gian import dinh_dang_thoi_luong
 class TheBuoiDangChay(QFrame):
     """Thẻ cam góc dưới bên trái, nằm trên thanh điều hướng nên không che nội dung. Bấm: quay lại màn điều hành."""
 
-    RONG, LE, CHAN = 220, 14, 142     # CHAN: chừa nút chuyển sổ, dòng phiên bản và nút loa
+    RONG, LE, CHAN = 220, 14, 74      # CHAN: chừa dòng phiên bản, nút chuyển sổ và nút loa
     bam = Signal()
 
     def __init__(self, cua_so: QWidget):

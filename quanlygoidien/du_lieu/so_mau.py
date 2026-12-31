@@ -7,9 +7,10 @@ tối qua. Những gì người xem đã nhập thử vẫn giữ, muốn như b
 from __future__ import annotations
 
 from datetime import date, datetime
+from pathlib import Path
 
-from quanlygoidien.cau_hinh import duong_dan_csdl
-from quanlygoidien.du_lieu import du_lieu_mau
+from quanlygoidien.cau_hinh import duong_dan_csdl, thu_muc_du_lieu
+from quanlygoidien.du_lieu import du_lieu_mau, sao_luu
 from quanlygoidien.du_lieu.kho import Kho
 from quanlygoidien.nghiep_vu.buoi_goi import goi_y_ten
 
@@ -32,6 +33,34 @@ def mo_so(loai: str, moi: bool = False, hom_nay: date | None = None) -> Kho:
     du_lieu_mau.nap(kho, hom_nay)
     kho.dat_thong_tin("so_mau_ngay", hom_nay.isoformat())
     return kho
+
+
+# Số của mẹ bốn chiến sĩ đầu trong các bộ dữ liệu mẫu trước bản 1.0.0, khi dữ liệu mẫu còn nạp thẳng vào sổ thật
+_SO_MAU_CU = ("0902801122", "0901217668", "0902619869", "0904659647",
+              "0901815908", "0906030824", "0900937865", "0901862527")
+
+
+def don_so_that() -> Path | None:
+    """Sổ thật từng nạp dữ liệu mẫu (bản cũ) thì cất vào ``sao-luu`` để bắt đầu sổ trống. Trả nơi cất.
+    Chỉ xét một lần trên mỗi máy, nên khôi phục lại bản đã cất thì không bị cất lần nữa."""
+    dau, duong_dan = thu_muc_du_lieu() / "da-don-so-that.txt", duong_dan_csdl()
+    if dau.exists():
+        return None
+    cu = None
+    if duong_dan.exists():
+        kho = Kho(duong_dan)
+        try:
+            tu_mau = kho._kn.execute("SELECT COUNT(DISTINCT so_dien_thoai) FROM nguoi_than WHERE so_dien_thoai IN"
+                                     f" ({','.join('?' * len(_SO_MAU_CU))})", _SO_MAU_CU).fetchone()[0] >= 2
+            goc = kho.dai_doi()
+            if goc["ten"] == "Đại đội 1" and kho.trong() and not kho._kn.execute("SELECT 1 FROM nhat_ky").fetchone():
+                kho.sua_don_vi(goc["id"], kho.TEN_DAI_DOI_MAC_DINH, "c")    # tên bản cũ tự đặt, chưa ai dùng
+        finally:
+            kho.dong()
+        if tu_mau:
+            cu = sao_luu.cat_so_cu(duong_dan)
+    dau.write_text(str(cu or ""), encoding="utf-8")
+    return cu
 
 
 def doi_ngay(kho: Kho, hom_nay: date) -> int:

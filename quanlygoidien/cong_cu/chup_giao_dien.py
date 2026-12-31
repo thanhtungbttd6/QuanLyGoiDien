@@ -136,6 +136,7 @@ def _chup_so_mau_va_license(kho, tam: Path, ra: Path) -> None:
     from datetime import date
 
     from quanlygoidien.cong_cu import cap_license
+    from quanlygoidien.du_lieu.kho import Kho
     from quanlygoidien.giao_dien.cua_so_chinh import CuaSoChinh
     from quanlygoidien.giao_dien.man_hinh.nhap_license import CuaSoKichHoat
     uuid = "4C4C4544-0051-3510-8052-B4C04F4A3732"
@@ -159,6 +160,15 @@ def _chup_so_mau_va_license(kho, tam: Path, ra: Path) -> None:
         w.mo(ma)
         _cho(900)
         w.grab().save(str(ra / f"60-du-lieu-mau-{ma}.png"))
+    w.close()
+    trong = Kho(Path(tempfile.mkdtemp()) / "trong.db")      # sổ thật của khách lúc mới cài
+    w = CuaSoChinh(trong, man_chao=False)
+    w.resize(1440, 900)
+    w.show()
+    for ma in w.man_hinh:
+        w.mo(ma)
+        _cho(900)
+        w.grab().save(str(ra / f"63-du-lieu-that-trong-{ma}.png"))
 
 
 def main(argv: list[str] | None = None) -> int:

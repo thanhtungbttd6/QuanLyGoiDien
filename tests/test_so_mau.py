@@ -5,7 +5,8 @@ from datetime import date, timedelta
 import pytest
 
 from quanlygoidien import cau_hinh
-from quanlygoidien.du_lieu.so_mau import mo_so
+from quanlygoidien.du_lieu import du_lieu_mau, sao_luu
+from quanlygoidien.du_lieu.so_mau import don_so_that, mo_so
 from quanlygoidien.nghiep_vu.thoi_gian import THU
 
 NAY = date(2026, 12, 31)
@@ -86,3 +87,55 @@ def test_nut_chuyen(tmp_path):
     assert not phien.kho.la_mau and phien.kho.dem_quan_nhan() == 0
     phien.cua_so.close()
     phien.dong()
+
+
+def test_so_that_moi_trong():
+    assert don_so_that() is None
+    k = mo_so("that")
+    assert k.trong() and not k.cac_buoi_goi() and [d["ten"] for d in k.cay_don_vi()] == ["Đại đội"]
+    k.dong()
+
+
+def test_dat_ten_dai_doi_lan_dau():
+    from quanlygoidien.giao_dien.man_hinh.cai_dat import ManHinhCaiDat
+    from quanlygoidien.ung_dung import tao_app
+    tao_app(["kiem-thu"])
+    k = mo_so("that")
+    m = ManHinhCaiDat(k)
+    m.lam_moi()
+    assert m.o_ten.text() == ""
+    m._luu_ten()
+    assert k.ten_don_vi() == "Đại đội"
+    m.o_ten.setText("Đại đội 3")
+    m._luu_ten()
+    assert (k.dai_doi()["ten"], k.dai_doi()["ky_hieu"]) == ("Đại đội 3", "c3")
+    k.dong()
+
+
+def test_don_so_that_tung_nap_mau(tmp_path):
+    k = mo_so("that")
+    du_lieu_mau.nap(k, NAY)                             # như --du-lieu-mau của bản cũ
+    k.dong()
+    cu = don_so_that()
+    assert cu.parent == cau_hinh.thu_muc_sao_luu()
+    k = mo_so("that")
+    assert k.trong() and k.ten_don_vi() == "Đại đội"
+    sao_luu.khoi_phuc(k, cu)                            # lấy lại được, và không bị cất lần nữa
+    k.dong()
+    assert don_so_that() is None
+    k = mo_so("that")
+    assert k.dem_quan_nhan() == 35
+    k.dong()
+
+
+def test_khong_don_so_cua_don_vi():
+    k = mo_so("that")
+    c = k.dai_doi()["id"]
+    k.sua_don_vi(c, "Đại đội 1", "c1")
+    k.nhap_quan_nhan_lo([{"ho_ten": "Chiến sĩ B1-01", "cap_bac": "binh_nhi", "chuc_vu": "cs", "don_vi_id": c,
+                          "nguoi_than": [{"quan_he": "me", "ho_ten": "", "so_dien_thoai": "0912000001"}]}])
+    k.dong()
+    assert don_so_that() is None
+    k = mo_so("that")
+    assert k.dem_quan_nhan() == 1 and k.ten_don_vi() == "Đại đội 1"
+    k.dong()

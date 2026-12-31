@@ -85,7 +85,8 @@ Sinh động: hỏi / báo bằng `hop_thoai.hoi_xac_nhan` / `bao_loi` (không d
 - Đổi lược đồ: tăng `PHIEN_BAN_LUOC_DO`, viết bước nâng cấp trong `csdl._nang_cap()` (không xoá dữ liệu cũ), thêm test.
 - Nhiều lệnh ghi liên quan: dùng `with kho.giao_dich() as kn:`.
 
-- **Hai sổ**: `so-goi-dien.db` (thật), `so-mau.db` (mẫu, `kho.la_mau`). Không bao giờ chép dữ liệu giữa hai sổ.
+- **Hai sổ**: `so-goi-dien.db` (thật), `so-mau.db` (mẫu, `kho.la_mau`). Không bao giờ chép dữ liệu giữa hai sổ. Sổ thật mới
+  phải trống: không tự nạp gì vào đó.
 - **License** (`nghiep_vu/ban_quyen.py`): chỉ bản đóng gói hỏi key. Khoá bí mật và sổ cấp key nằm ngoài mã nguồn, không đưa
   vào git, bản đóng gói hay nhật ký; `khoa_cong_khai.py` tự sinh khi đóng gói, không commit. Không đổi `_THONG_DIEP`
   (key đã cấp sẽ hỏng).

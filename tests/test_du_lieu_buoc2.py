@@ -18,7 +18,7 @@ def _co_cau(kho):
 def test_cay_va_tra_don_vi(kho):
     c, b1, a1 = _co_cau(kho)
     cay = kho.cay_don_vi()
-    assert [(d["ky_hieu_day_du"], d["muc"]) for d in cay] == [("c1", 0), ("b1", 1), ("a1 b1", 2)]
+    assert [(d["ky_hieu_day_du"], d["muc"]) for d in cay] == [("c", 0), ("b1", 1), ("a1 b1", 2)]
     assert kho.tra_don_vi("a1 b1")[0] == a1
     assert kho.tra_don_vi("Trung đội 1")[0] == b1
     assert kho.tra_don_vi("a1")[0] == a1            # duy nhất nên khớp

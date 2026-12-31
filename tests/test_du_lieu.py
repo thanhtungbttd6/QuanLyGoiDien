@@ -15,7 +15,7 @@ def test_khoi_tao_luoc_do(kho):
 def test_mo_lai_khong_mat_du_lieu(tmp_path):
     from quanlygoidien.du_lieu.kho import Kho
     k = Kho(tmp_path / "a.db")
-    k.dat_thong_tin("ten_don_vi", "Đại đội 1")
+    k.sua_don_vi(k.dai_doi()["id"], "Đại đội 1", "c1")
     k.dong()
     k = Kho(tmp_path / "a.db")
     assert k.ten_don_vi() == "Đại đội 1"
@@ -24,7 +24,7 @@ def test_mo_lai_khong_mat_du_lieu(tmp_path):
 
 def test_dai_doi_goc_tu_tao(kho):
     ds = kho.cay_don_vi()
-    assert [(d["ky_hieu"], d["cap"]) for d in ds] == [("c1", "dai_doi")]
+    assert [(d["ky_hieu"], d["cap"]) for d in ds] == [("c", "dai_doi")]
 
 
 def test_so_lieu_tong_quan(kho):

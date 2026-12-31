@@ -8,7 +8,7 @@ from quanlygoidien.nghiep_vu.van_ban import khoa_so_khop
 
 
 class KhoDonVi(KhoCoSo):
-    TEN_DAI_DOI_MAC_DINH = "Đại đội 1"
+    TEN_DAI_DOI_MAC_DINH = "Đại đội"        # sổ mới chưa có tên đơn vị: cán bộ tự đặt trong Cài đặt
 
     # ---------- đại đội gốc ----------
     def dai_doi(self) -> dict:
@@ -18,7 +18,7 @@ class KhoDonVi(KhoCoSo):
             return dict(dong)
         ten = self.lay_thong_tin("ten_don_vi", self.TEN_DAI_DOI_MAC_DINH)
         with self.giao_dich() as kn:
-            kn.execute("INSERT INTO don_vi(ten, ky_hieu, cap) VALUES (?, 'c1', 'dai_doi')", (ten,))
+            kn.execute("INSERT INTO don_vi(ten, ky_hieu, cap) VALUES (?, 'c', 'dai_doi')", (ten,))
         return self.dai_doi()
 
     def ten_don_vi(self) -> str:

@@ -34,9 +34,15 @@ class PhienLamViec:
     còn giữ số liệu của sổ trước."""
 
     def __init__(self, loai: str, moi: bool = False, man_chao: bool = True):
+        from quanlygoidien.du_lieu.so_mau import don_so_that
+        from quanlygoidien.giao_dien import hieu_ung
         self.kho = self.cua_so = None
+        cu = don_so_that()
         self._mo(loai, moi, man_chao)
         self.cua_so.showMaximized()
+        if cu:
+            hieu_ung.thong_bao(self.cua_so, "thong_tin", "Dữ liệu thật đã được làm trống",
+                               f"Dữ liệu mẫu cũ đã cất vào thư mục sao-luu, file {cu.name}.")
 
     def _mo(self, loai: str, moi: bool, man_chao: bool) -> None:
         from quanlygoidien.du_lieu.so_mau import mo_so

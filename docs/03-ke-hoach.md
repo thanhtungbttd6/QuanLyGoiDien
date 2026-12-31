@@ -97,10 +97,12 @@ Mỗi bước là một pull request chạy được ngay. Đánh dấu ✅ khi 
 
 ## Bước 8 – đã làm
 
-- **Hai sổ tách riêng** (`du_lieu/so_mau.py`, `giao_dien/nut_doi_so.py`, `ung_dung.PhienLamViec`): nút cuối thanh bên; đổi sổ
+- **Hai sổ tách riêng** (`du_lieu/so_mau.py`, `ung_dung.PhienLamViec`): nút nhỏ cạnh nút loa; đổi sổ
   là mở cửa sổ mới nên không lẫn số liệu; đang có buổi gọi thì không cho đổi; lần mở sau vào đúng sổ đang dùng. Ở sổ mẫu
   không có sao lưu / khôi phục, thay bằng "Tạo lại dữ liệu mẫu".
 - **Dữ liệu mẫu**: 5 buổi trong 7 ngày gần nhất; mỗi lần mở tự dời ngày cho buổi cuối là tối qua, giữ phần đã nhập thử.
 - **License key** theo cách của NhanThucChinhTri: chữ ký Ed25519 trên UUID của máy, phần mềm chỉ mang khoá công khai.
 - **Đóng gói** (`cong_cu/dong_goi.py`): bộ cài Inno Setup hoặc một file .exe; tự chạy thử trước khi báo xong. Workflow
   `dong-goi` chạy lại toàn bộ trên Windows bằng khoá dùng một lần.
+- **Sổ thật mở ra là trống**: chỉ có nút gốc "Đại đội" chưa đặt tên để thêm đơn vị vào. Sổ thật từng nạp dữ liệu mẫu ở bản
+  cũ tự cất vào `sao-luu` một lần (`so_mau.don_so_that`).
