@@ -115,7 +115,7 @@ class ManHinhChao(QWidget):
         self.nut_bat_dau.clicked.connect(self.bat_dau)
         cot.addWidget(self.nut_bat_dau, 0, Qt.AlignmentFlag.AlignHCenter)
         cot.addSpacing(14)
-        goi_y = QLabel(f"Nhấn Enter để bắt đầu   ·   Chạy offline   ·   Phiên bản {__version__}")
+        goi_y = QLabel(f"Nhấn Enter để bắt đầu   ·   Phiên bản {__version__}")
         goi_y.setFont(phong(12))
         goi_y.setStyleSheet(f"color: {M.CHU_MO};")
         goi_y.setAlignment(Qt.AlignmentFlag.AlignCenter)

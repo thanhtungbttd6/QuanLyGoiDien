@@ -116,7 +116,7 @@ Xem `docs/02-kien-truc-va-giao-dien.md`. Tóm tắt:
   chép từ gói npm `lucide-static` (`icons/<tên>.svg`), xoá dòng chú thích `@license`. Không dùng emoji làm biểu tượng.
 - Dùng thành phần có sẵn: `nut()`, `NutDieuHuong`, `The`, `TheChiSo`, `TieuDeTrang`, `Chip`, `TrangThaiTrong`, `tao_bang()`.
 - Màn hình mới: kế thừa `ManHinh`, cài `lam_moi()`, thêm dòng vào `PHAN_HE` trong `cua_so_chinh.py`.
-- Lời trên giao diện viết cho cán bộ sử dụng, không dùng thuật ngữ kỹ thuật. Chức vụ viết tắt giữ chữ thường (ct, bt, cs).
+- Lời trên giao diện viết cho cán bộ sử dụng, không dùng thuật ngữ kỹ thuật. Không ghi chú kiểu "chạy offline trên máy này". Chức vụ viết tắt giữ chữ thường (ct, bt, cs).
 - Sau khi sửa giao diện: chạy `python -m quanlygoidien.cong_cu.chup_giao_dien` và **xem ảnh** trước khi báo xong.
 
 ## 8. Kiểm thử

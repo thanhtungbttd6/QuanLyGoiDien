@@ -83,7 +83,7 @@ def _ghi_loi() -> None:
 
 
 def chay(argv: list[str] | None = None) -> int:
-    ts = argparse.ArgumentParser(prog="python -m quanlygoidien", description=TEN_DAY_DU + " (offline)")
+    ts = argparse.ArgumentParser(prog="python -m quanlygoidien", description=TEN_DAY_DU)
     ts.add_argument("--du-lieu-mau", action="store_true", help="mở sổ mẫu (tên, số giả), tách riêng với sổ thật")
     ts.add_argument("--du-lieu-mau-moi", action="store_true", help="tạo lại sổ mẫu từ đầu rồi mở")
     ts.add_argument("--so-moi", action="store_true",

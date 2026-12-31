@@ -5,7 +5,7 @@
 ghi từng cuộc gọi với **đồng hồ đếm ngược / bấm giờ**, rồi **thống kê** ai chưa được gọi, ai gọi ít, gọi nhiều,
 gọi cho ai, tổng thời gian gọi theo ngày, tuần, tháng.
 
-> Phiên bản **0.8.0 – bước 8: dữ liệu mẫu / thật, license key, đóng gói .exe**. Còn lại: đăng nhập, theo [kế hoạch](docs/03-ke-hoach.md).
+> Phiên bản **1.0.0 – bước 8: dữ liệu mẫu / thật, license key, đóng gói .exe**. Còn lại: đăng nhập, theo [kế hoạch](docs/03-ke-hoach.md).
 
 ![Màn chào](docs/anh/00-chao.png)
 

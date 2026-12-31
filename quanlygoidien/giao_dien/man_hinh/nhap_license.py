@@ -62,7 +62,7 @@ class CuaSoKichHoat(QWidget):
         chu.setSpacing(2)
         ten = QLabel("Kích hoạt phần mềm")
         ten.setFont(phong_tieu_de(26))
-        mo_ta = QLabel("Mỗi license key chỉ dùng cho một máy. Kích hoạt một lần, không cần mạng.")
+        mo_ta = QLabel("Mỗi license key chỉ dùng cho một máy. Chỉ cần kích hoạt một lần.")
         mo_ta.setFont(phong(13.5))
         mo_ta.setStyleSheet(f"color: {M.CHU_PHU};")
         chu.addWidget(ten)

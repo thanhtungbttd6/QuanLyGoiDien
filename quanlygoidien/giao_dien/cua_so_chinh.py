@@ -149,7 +149,7 @@ class CuaSoChinh(QMainWindow):
         cot.addSpacing(10)
         chan = QHBoxLayout()
         chan.setSpacing(6)
-        nhan = QLabel(f"Chạy offline trên máy này\nPhiên bản {__version__}")
+        nhan = QLabel(f"Phiên bản {__version__}")
         nhan.setFont(phong(11.5, QFont.Weight.Medium))
         nhan.setStyleSheet(f"color: {M.XANH}; padding-left: 6px;")
         chan.addWidget(nhan, 1)
