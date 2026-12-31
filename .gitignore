@@ -24,3 +24,9 @@ build/
 dist/
 dong-goi/
 *.spec
+
+# License: khoá bí mật, key đã cấp, khoá công khai tự sinh khi đóng gói
+khoa-bi-mat*
+da-cap.csv
+*.key
+/quanlygoidien/khoa_cong_khai.py

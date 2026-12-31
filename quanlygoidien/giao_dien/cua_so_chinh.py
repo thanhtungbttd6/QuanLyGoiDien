@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QFont, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QButtonGroup, QFrame, QHBoxLayout, QLabel, QMainWindow, QPushButton, QStackedWidget, QVBoxLayout, QWidget,
@@ -23,6 +23,7 @@ from quanlygoidien.giao_dien.man_hinh.lich_su import ManHinhLichSu
 from quanlygoidien.giao_dien.man_hinh.quan_nhan import ManHinhQuanNhan
 from quanlygoidien.giao_dien.man_hinh.thong_ke import ManHinhThongKe
 from quanlygoidien.giao_dien.man_hinh.tong_quan import ManHinhTongQuan
+from quanlygoidien.giao_dien.nut_doi_so import NutDoiSo
 from quanlygoidien.giao_dien.thanh_phan import NutDieuHuong
 
 # (mã, nhãn, biểu tượng Lucide, lớp màn hình). Thêm phân hệ: thêm một dòng ở đây.
@@ -38,16 +39,18 @@ PHAN_HE = [
 
 
 class CuaSoChinh(QMainWindow):
+    doi_so = Signal(str, bool)          # (sổ cần mở: that | mau, tạo lại sổ mẫu từ đầu)
+
     def __init__(self, kho: Kho, man_chao: bool = True):
         super().__init__()
         self.kho = kho
         am_thanh.dat_bat(kho.lay_thong_tin("am_thanh", "1") == "1")
-        self.setWindowTitle(f"{TEN_PHAN_MEM} – {kho.ten_don_vi()}")
+        self._dat_tieu_de()
         self.setMinimumSize(1100, 680)
 
         self.ngoai = QStackedWidget()
         self.setCentralWidget(self.ngoai)
-        self.chao = ManHinhChao(kho.ten_don_vi(), kho.so_lieu_tong_quan()["quan_so"])
+        self.chao = ManHinhChao(kho.ten_don_vi(), kho.so_lieu_tong_quan()["quan_so"], kho.la_mau)
         self.chao.bat_dau.connect(self.vao_phan_mem)
         self.ngoai.addWidget(self.chao)
 
@@ -72,6 +75,7 @@ class CuaSoChinh(QMainWindow):
         cai_dat.da_doi_don_vi.connect(self._cap_nhat_don_vi)
         cai_dat.da_doi_am_thanh.connect(self._ve_nut_am)
         cai_dat.da_khoi_phuc.connect(self._sau_khoi_phuc)
+        cai_dat.tao_lai_mau.connect(lambda: self._doi_so("mau", True))
         self.ma_dang_mo = ""
         self.the_buoi = TheBuoiDangChay(self)
         self.the_buoi.bam.connect(self._ve_buoi_dang_chay)
@@ -139,6 +143,10 @@ class CuaSoChinh(QMainWindow):
             QShortcut(QKeySequence(f"Ctrl+{so}"), self, activated=lambda m=ma: self.mo(m))
         cot.addStretch(1)
 
+        self.nut_so = NutDoiSo(self.kho.la_mau)
+        self.nut_so.clicked.connect(lambda: self._doi_so("that" if self.kho.la_mau else "mau"))
+        cot.addWidget(self.nut_so)
+        cot.addSpacing(10)
         chan = QHBoxLayout()
         chan.setSpacing(6)
         nhan = QLabel(f"Chạy offline trên máy này\nPhiên bản {__version__}")
@@ -196,6 +204,16 @@ class CuaSoChinh(QMainWindow):
         if self.the_buoi.isVisible():
             self.the_buoi.dat_cho()
 
+    # ---------- sổ thật / sổ mẫu ----------
+    def _doi_so(self, loai: str, moi: bool = False) -> None:
+        if self.kho.buoi_dang_dien_ra():
+            bao_loi(self, "Đang có buổi gọi", "Hãy kết thúc buổi gọi đang diễn ra rồi mới chuyển dữ liệu.")
+            return
+        self.doi_so.emit(loai, moi)
+
+    def _dat_tieu_de(self) -> None:
+        self.setWindowTitle(f"{TEN_PHAN_MEM} – {self.kho.ten_don_vi()}" + (" – DỮ LIỆU MẪU" if self.kho.la_mau else ""))
+
     def _tao_buoi(self) -> None:
         self.mo("buoi_goi")
         self.man_hinh["buoi_goi"].tao_buoi()
@@ -241,6 +259,5 @@ class CuaSoChinh(QMainWindow):
         self.mo("quan_nhan")
 
     def _cap_nhat_don_vi(self) -> None:
-        ten = self.kho.ten_don_vi()
-        self.nhan_don_vi.setText(ten)
-        self.setWindowTitle(f"{TEN_PHAN_MEM} – {ten}")
+        self.nhan_don_vi.setText(self.kho.ten_don_vi())
+        self._dat_tieu_de()

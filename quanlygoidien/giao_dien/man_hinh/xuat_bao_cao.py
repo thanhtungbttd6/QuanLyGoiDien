@@ -73,7 +73,7 @@ class HopThoaiXuatBaoCao(HopThoai):
         self.nut_word = self.them_nut(nut("Xuất Word", "chinh", "file-down"))
         self.nut_word.clicked.connect(lambda: self.chon_noi_luu("docx"))
         self.nut_word.setDefault(True)
-        self._ten_file = bc.ten_file
+        self._ten_file = ("DU-LIEU-MAU-" if kho.la_mau else "") + bc.ten_file
 
     def chon_noi_luu(self, duoi: str) -> None:
         thu_muc = Path(self.kho.lay_thong_tin("bao_cao_thu_muc"))

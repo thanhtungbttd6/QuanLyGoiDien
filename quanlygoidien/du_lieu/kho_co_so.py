@@ -27,6 +27,11 @@ class KhoCoSo:
         return (int(self.lay_thong_tin("nguong_chu_y", str(NGUONG_CHU_Y_NGAY))),
                 int(self.lay_thong_tin("nguong_canh_bao", str(NGUONG_CANH_BAO_NGAY))))
 
+    @property
+    def la_mau(self) -> bool:
+        """Sổ mẫu để trưng bày (xem ``du_lieu/so_mau.py``)."""
+        return bool(self.lay_thong_tin("so_mau_ngay"))
+
     def dong(self) -> None:
         self._kn.close()
 

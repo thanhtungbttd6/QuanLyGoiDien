@@ -36,6 +36,7 @@ class ManHinhCaiDat(ManHinh):
     da_doi_don_vi = Signal()
     da_doi_am_thanh = Signal()
     da_khoi_phuc = Signal()
+    tao_lai_mau = Signal()
 
     def __init__(self, kho: Kho, parent=None):
         super().__init__(kho, parent)
@@ -79,6 +80,30 @@ class ManHinhCaiDat(ManHinh):
         the.noi_dung.insertWidget(2, thu, 0, Qt.AlignmentFlag.AlignLeft)
         luoi.addWidget(the, 1, 1)
 
+        luoi.addWidget(self._the_so_mau() if kho.la_mau else self._the_sao_luu(), 2, 0, 1, 2)
+        self.than.addLayout(luoi)
+        self.than.addStretch(1)
+
+    # ---------- bố cục ----------
+    def _the_so_mau(self) -> The:
+        """Sổ mẫu không sao lưu, khôi phục: tránh lẫn với bản sao lưu của sổ thật."""
+        the = self._the("Dữ liệu mẫu", [], "")
+        hang = QHBoxLayout()
+        hang.setSpacing(8)
+        hang.addWidget(_mo_ta("Tên, số điện thoại ở đây đều là giả, tách riêng với dữ liệu thật của đơn vị. "
+                              "Sao lưu và khôi phục chỉ dùng khi ở dữ liệu thật."), 1)
+        b = nut("Tạo lại dữ liệu mẫu", "", "history")
+        b.clicked.connect(self._hoi_tao_lai)
+        hang.addWidget(b)
+        the.noi_dung.insertLayout(1, hang)
+        return the
+
+    def _hoi_tao_lai(self) -> None:
+        if hoi_xac_nhan(self.window(), "Tạo lại dữ liệu mẫu?", "Những gì đã nhập thử trong dữ liệu mẫu sẽ mất. "
+                        "Dữ liệu thật không bị ảnh hưởng.", "Tạo lại"):
+            self.tao_lai_mau.emit()
+
+    def _the_sao_luu(self) -> The:
         the = self._the("Sao lưu dữ liệu", [], "")
         hang = QHBoxLayout()
         hang.setSpacing(8)
@@ -91,11 +116,8 @@ class ManHinhCaiDat(ManHinh):
         b.clicked.connect(self.chon_sao_luu)
         hang.addWidget(b)
         the.noi_dung.insertLayout(1, hang)
-        luoi.addWidget(the, 2, 0, 1, 2)
-        self.than.addLayout(luoi)
-        self.than.addStretch(1)
+        return the
 
-    # ---------- bố cục ----------
     @staticmethod
     def _the(tieu_de: str, truong: list[tuple[str, QWidget]], mo_ta: str) -> The:
         the = The(tieu_de)
@@ -150,10 +172,11 @@ class ManHinhCaiDat(ManHinh):
         self.o_chu_y.so.setValue(chu_y)
         self.o_canh_bao.so.setValue(canh_bao)
         self.o_am.setChecked(lay("am_thanh", "1") == "1")
-        luc = lay("sao_luu_luc")
-        self.n_sao_luu.setText(
-            (f"Lần gần nhất: {datetime.fromisoformat(luc):%H:%M ngày %d/%m/%Y}. " if luc else "Chưa sao lưu lần nào. ")
-            + "Nên chép bản sao lưu ra USB mỗi tuần.")
+        if not self.kho.la_mau:
+            luc = lay("sao_luu_luc")
+            self.n_sao_luu.setText(
+                (f"Lần gần nhất: {datetime.fromisoformat(luc):%H:%M ngày %d/%m/%Y}. " if luc else "Chưa sao lưu lần nào. ")
+                + "Nên chép bản sao lưu ra USB mỗi tuần.")
         self._dang_nap = False
 
     def _bao_da_luu(self) -> None:

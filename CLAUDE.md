@@ -30,7 +30,7 @@ báo, xem tin); ghi từng **cuộc gọi** với đồng hồ đếm ngược /
 ```bash
 python -m venv .venv && source .venv/bin/activate      # Windows: .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-python -m quanlygoidien                                # chạy (--du-lieu-mau: nạp tên giả; --bo-man-chao)
+python -m quanlygoidien                                # chạy (--du-lieu-mau: mở sổ mẫu; --bo-man-chao; --thu-kich-hoat)
 python -m pytest -q                                    # kiểm thử (giao diện chạy offscreen)
 python -m quanlygoidien.cong_cu.chup_giao_dien         # chụp mọi màn hình vào anh-giao-dien/
 ```
@@ -45,15 +45,16 @@ Dữ liệu ở `du-lieu/so-goi-dien.db` tại gốc dự án; biến `QLGD_THU_
 | Thư mục / file | Vai trò | Phụ thuộc |
 |---|---|---|
 | `quanlygoidien/nghiep_vu` | `danh_muc.py` (mã ↔ nhãn), `thoi_gian.py`, `so_dien_thoai.py`, `bao_mat.py`, `van_ban.py` (`khoa_so_khop`, viết hoa họ tên), `don_vi.py` / `quan_nhan.py` (quy tắc, ValueError lời cho cán bộ), `thong_ke.py` (`danh_gia_goi`, ngưỡng), `nhap_lieu.py` (đọc Excel thông minh), `buoi_goi.py` (quy tắc buổi, `dong_ho`, `goi_nhieu`, `xep_nhom`, `NHOM_CHO`), `thong_ke_ky.py` (mọi phép gộp của màn Thống kê), `quan_tam.py` (dấu hiệu cần quan tâm). **Thuần Python, không I/O, không Qt.** | – |
-| `quanlygoidien/du_lieu` | `csdl.py` lược đồ + nâng cấp; `Kho` (`kho.py`) = `KhoCoSo` + `KhoDonVi` + `KhoQuanNhan` + `KhoBuoiGoi` + `KhoThongKe` + `KhoLichSu` – **mọi câu SQL**; `excel.py` (đọc .xlsx, tạo biểu mẫu); `sao_luu.py`; `du_lieu_mau.py` (tên giả) | nghiep_vu |
+| `quanlygoidien/du_lieu` | `csdl.py` lược đồ + nâng cấp; `Kho` (`kho.py`) = `KhoCoSo` + `KhoDonVi` + `KhoQuanNhan` + `KhoBuoiGoi` + `KhoThongKe` + `KhoLichSu` – **mọi câu SQL**; `excel.py` (đọc .xlsx, tạo biểu mẫu); `sao_luu.py`; `du_lieu_mau.py` (tên giả); `so_mau.py` (`mo_so("that" / "mau")`, dời ngày sổ mẫu) | nghiep_vu |
 | `quanlygoidien/bao_cao` | `noi_dung.lap()` (số liệu → `BaoCao`), `mo_hinh.py`, `word.py`, `excel.py`, `xuat()` ghi file theo đuôi | du_lieu, nghiep_vu |
 | `quanlygoidien/giao_dien` | `chu_de.py` (màu, phông, QSS), `bieu_tuong.py` (Lucide tô màu), `thanh_phan.py`, `hop_thoai.py` (`HopThoai`, `hoi_xac_nhan`, `bao_loi`), `hieu_ung.py` (`thong_bao`, `hien_dan`, `dem_so`), `am_thanh.py` (`phat`, `bao_het_gio`), `danh_sach_nguoi.py` (danh sách dài vẽ bằng delegate), `bieu_do.py` (`BieuDoCot`, `BieuDoNgang` tự vẽ), `cua_so_chinh.py` (màn chào + `PHAN_HE`), `man_hinh/*` | tất cả |
 | `quanlygoidien/cong_cu` | Công cụ phát triển chạy bằng `python -m` | tất cả |
-| `quanlygoidien/cau_hinh.py`, `ung_dung.py` | Đường dẫn dữ liệu / tài nguyên (hỗ trợ PyInstaller); khởi động app | |
+| `quanlygoidien/cau_hinh.py`, `ung_dung.py`, `kich_hoat.py` | Đường dẫn dữ liệu / tài nguyên (hỗ trợ PyInstaller); khởi động app, `PhienLamViec` (sổ đang mở, chuyển sổ); UUID của máy và hỏi license key | |
+| `dong-goi.bat`, `cap-license.bat`, `chay.bat`, `cai-dat/` | Gọi `cong_cu/chuan_bi.py` → `dong_goi.py` / `cap_license.py` / phần mềm; kịch bản Inno Setup | |
 
 Chiều phụ thuộc một hướng: `giao_dien → bao_cao → du_lieu → nghiep_vu`. **Giao diện không viết SQL**, chỉ gọi `Kho`.
 
-Trạng thái phân hệ (bước 7 xong, chưa làm đăng nhập và đóng gói): màn chào, Tổng quan, Quân nhân (`quan_nhan.py`, `hop_thoai_quan_nhan.py`,
+Trạng thái phân hệ (bước 8 xong, chưa làm đăng nhập): màn chào, Tổng quan, Quân nhân (`quan_nhan.py`, `hop_thoai_quan_nhan.py`,
 `nhap_excel.py`), Đơn vị (`don_vi.py`), Buổi gọi (`buoi_goi.py` danh sách + tạo buổi, `dieu_hanh.py` màn điều hành,
 `nhom_goi.py` dòng danh sách theo nhóm, `tong_ket_buoi.py` buổi đã kết thúc, `hop_thoai_chon_goi.py` chọn người gọi,
 `may_goi.py` thẻ máy + mặt đồng hồ, `hop_thoai_goi.py` cuộc đang gọi / đã ghi), Thống kê (`thong_ke.py`), `xuat_bao_cao.py` (hộp thoại dùng chung cho Thống kê và tổng kết buổi), Lịch sử
@@ -83,6 +84,11 @@ Sinh động: hỏi / báo bằng `hop_thoai.hoi_xac_nhan` / `bao_loi` (không d
   không tự tính lại. Chỉ mở lại được buổi hôm nay / hôm qua (cuộc ghi thêm mang ngày giờ hiện tại).
 - Đổi lược đồ: tăng `PHIEN_BAN_LUOC_DO`, viết bước nâng cấp trong `csdl._nang_cap()` (không xoá dữ liệu cũ), thêm test.
 - Nhiều lệnh ghi liên quan: dùng `with kho.giao_dich() as kn:`.
+
+- **Hai sổ**: `so-goi-dien.db` (thật), `so-mau.db` (mẫu, `kho.la_mau`). Không bao giờ chép dữ liệu giữa hai sổ.
+- **License** (`nghiep_vu/ban_quyen.py`): chỉ bản đóng gói hỏi key. Khoá bí mật và sổ cấp key nằm ngoài mã nguồn, không đưa
+  vào git, bản đóng gói hay nhật ký; `khoa_cong_khai.py` tự sinh khi đóng gói, không commit. Không đổi `_THONG_DIEP`
+  (key đã cấp sẽ hỏng).
 
 ## 6. Quy ước mã
 

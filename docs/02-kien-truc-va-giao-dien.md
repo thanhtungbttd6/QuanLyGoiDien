@@ -2,7 +2,7 @@
 
 ## 1. Kiến trúc
 
-Python 3.11+ · PySide6 (Qt 6) · SQLite. Một máy, một file dữ liệu `du-lieu/so-goi-dien.db`.
+Python 3.11+ · PySide6 (Qt 6) · SQLite. Một máy, một file dữ liệu `du-lieu/so-goi-dien.db` (sổ mẫu để trưng bày là file riêng `so-mau.db`).
 Cấu trúc theo dự án CheDoNgayTuan (đã chạy ổn, cùng kiểu ứng dụng desktop offline):
 
 ```

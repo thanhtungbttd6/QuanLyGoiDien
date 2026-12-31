@@ -1,0 +1,57 @@
+name: dong-goi
+
+# Chạy thử dong-goi.bat trên Windows bằng khoá license dùng một lần. Không tải bản đóng gói lên vì key thật chỉ cấp được
+# cho bản đóng gói trên máy của người cung cấp.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "**.py"
+      - "**.bat"
+      - "cai-dat/**"
+      - "requirements*.txt"
+      - ".github/workflows/dong-goi.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  dong-goi:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Một file .exe chạy thẳng
+        shell: cmd
+        run: call dong-goi.bat --mot-file
+      - name: Bộ cài
+        shell: cmd
+        run: call dong-goi.bat
+      - name: Cài thử, kích hoạt bằng key và mở phần mềm
+        shell: pwsh
+        run: |
+          $exe = "$env:LOCALAPPDATA/Programs/SoGoiDien/SoGoiDien.exe"
+          function Mo {
+            $p = Start-Process $exe -ArgumentList "--bo-man-chao" -PassThru
+            Start-Sleep 12
+            if ($p.HasExited) { throw "Phần mềm tự thoát, mã $($p.ExitCode)" }
+            $p.Refresh(); $t = $p.MainWindowTitle
+            Stop-Process $p; Start-Sleep 2
+            $t
+          }
+          Get-ChildItem dong-goi/*.exe | ForEach-Object { "$($_.Name): $([math]::Round($_.Length / 1MB)) MB" }
+          $cai = Start-Process (Get-Item dong-goi/CaiDat-*.exe) "/VERYSILENT", "/SUPPRESSMSGBOXES" -Wait -PassThru
+          if ($cai.ExitCode) { throw "Bộ cài báo lỗi $($cai.ExitCode)" }
+          $dl = "$env:LOCALAPPDATA/SoGoiDien"
+          $t = Mo
+          if ($t -notlike "Kích hoạt*") { throw "Chưa kích hoạt mà mở được: $t" }
+          if (Test-Path "$dl/so-goi-dien.db") { throw "Chưa kích hoạt mà đã tạo sổ" }
+          $uuid = (Get-CimInstance Win32_ComputerSystemProduct).UUID
+          .venv/Scripts/python -m quanlygoidien.cong_cu.cap_license --uuid $uuid --ra "$dl/license.key" | Out-Null
+          $t = Mo
+          if ($t -notlike "Sổ gọi điện*") { throw "Key đúng mà không mở được: $t" }
+          if (-not (Test-Path "$dl/so-goi-dien.db")) { throw "Chưa tạo sổ" }
+          if ((Test-Path "$dl/loi.log") -and (Get-Item "$dl/loi.log").Length) { Get-Content "$dl/loi.log"; throw "Có lỗi trong nhật ký" }

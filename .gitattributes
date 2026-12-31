@@ -2,3 +2,6 @@
 *.ttf binary
 *.png binary
 *.xlsx binary
+*.bat text eol=crlf
+*.iss text eol=crlf
+*.isl text eol=crlf

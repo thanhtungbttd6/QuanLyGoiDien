@@ -132,6 +132,35 @@ def _chup_buoi_goi(cua_so, kho, ra: Path) -> None:
     cua_so.grab().save(str(ra / "37-tam-may-1366.png"))
 
 
+def _chup_so_mau_va_license(kho, tam: Path, ra: Path) -> None:
+    from datetime import date
+
+    from quanlygoidien.cong_cu import cap_license
+    from quanlygoidien.giao_dien.cua_so_chinh import CuaSoChinh
+    from quanlygoidien.giao_dien.man_hinh.nhap_license import CuaSoKichHoat
+    uuid = "4C4C4544-0051-3510-8052-B4C04F4A3732"
+    kich_hoat, cap = CuaSoKichHoat(uuid, lambda _k: False, lambda _k: None), cap_license.tao_cua_so(tam, b"1" * 32)
+    kich_hoat.o_key.setPlainText("ABC")
+    kich_hoat.kich_hoat()
+    cap.o_uuid.setText(uuid)
+    cap.o_khach.setText("Đại đội 5")
+    cap.b_tao.click()
+    for w, ten in ((kich_hoat, "61-kich-hoat"), (cap, "62-cap-license")):
+        w.show()
+        _cho(200)
+        w.grab().save(str(ra / f"{ten}.png"))
+        w.close()
+    kho.huy_buoi(kho.buoi_dang_dien_ra()["id"])
+    kho.dat_thong_tin("so_mau_ngay", date.today().isoformat())
+    w = CuaSoChinh(kho, man_chao=False)
+    w.resize(1440, 900)
+    w.show()
+    for ma in ("tong_quan", "cai_dat"):
+        w.mo(ma)
+        _cho(900)
+        w.grab().save(str(ra / f"60-du-lieu-mau-{ma}.png"))
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = argv if argv is not None else sys.argv[1:]
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -194,6 +223,7 @@ def main(argv: list[str] | None = None) -> int:
     cua_so.man_hinh["lich_su"].ds.setCurrentRow(1)
     _cho(700)
     cua_so.grab().save(str(thu_muc_ra / "52-lich-su-1366.png"))
+    _chup_so_mau_va_license(kho, tam, thu_muc_ra)
     print(f"Đã lưu ảnh vào {thu_muc_ra.resolve()}")
     kho.dong()
     return 0

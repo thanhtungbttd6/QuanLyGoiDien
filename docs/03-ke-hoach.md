@@ -11,15 +11,15 @@ Mỗi bước là một pull request chạy được ngay. Đánh dấu ✅ khi 
 | 5 | **Lịch sử cuộc gọi** (theo chiến sĩ, cần quan tâm), **Cài đặt**, sao lưu / khôi phục; chỉ tính chiến sĩ; thẻ báo buổi đang diễn ra | ✅ |
 | 6 | **Tinh gọn, siết logic**: chia nhóm người gọi, gợi ý người tiếp theo, tổng kết buổi, thống kê ít biểu đồ, dữ liệu mẫu 35 chiến sĩ | ✅ |
 | 7 | **Xuất báo cáo** Word / Excel theo buổi, tuần, tháng, toàn bộ và theo đơn vị | ✅ |
-| 8 | **Đăng nhập** | ⬜ |
-| 9 | **Đóng gói**: file .exe (PyInstaller) qua GitHub Actions, hướng dẫn sử dụng | ⬜ |
+| 8 | **Dữ liệu mẫu / thật, license key, đóng gói .exe** (`dong-goi.bat`, `cap-license.bat`) | ✅ |
+| 9 | **Đăng nhập** | ⬜ |
 
 ## Tận dụng từ dự án cũ
 
 | Nguồn | Phần | Dùng ở bước |
 |---|---|---|
 | CheDoNgayTuan | Khung gói Python, `cau_hinh.py`, `csdl.py` nâng cấp lược đồ, `bao_mat.py`, pytest offscreen, `chup_giao_dien` | 1 (đã dùng) |
-| CheDoNgayTuan | `bao_cao/` (mô hình văn bản hành chính → Excel / Word), `cong_cu/dong_goi_demo.py`, workflow đóng gói | 7, 9 |
+| CheDoNgayTuan | `bao_cao/` (mô hình văn bản hành chính → Excel / Word), `cong_cu/dong_goi_demo.py`, workflow đóng gói | 7, 8 |
 | VisitMilitary | Mô hình tổ chức đại đội / trung đội / tiểu đội hoả lực, quy tắc quản lý chiến sĩ, biểu mẫu Excel nhập danh sách | 2 |
 | VisitMilitary | Vòng đời đợt thăm → buổi gọi, đăng ký dự kiến → danh sách dự kiến, tổng hợp theo đơn vị | 3, 4 |
 
@@ -94,3 +94,13 @@ Mỗi bước là một pull request chạy được ngay. Đánh dấu ✅ khi 
   thức, thư mục lưu nhớ cho lần sau. Có thể bỏ sổ ghi từng cuộc khi không muốn gửi số điện thoại, ghi chú đi.
 - **Tạo buổi gọi** bỏ ô thời gian mỗi cuộc: lấy theo Cài đặt; sửa buổi giữ thời gian cũ; vẫn đổi được cho từng cuộc.
 - Chưa có biểu mẫu báo cáo riêng của đơn vị; khi có thì sửa `word.py`, `excel.py`.
+
+## Bước 8 – đã làm
+
+- **Hai sổ tách riêng** (`du_lieu/so_mau.py`, `giao_dien/nut_doi_so.py`, `ung_dung.PhienLamViec`): nút cuối thanh bên; đổi sổ
+  là mở cửa sổ mới nên không lẫn số liệu; đang có buổi gọi thì không cho đổi; lần mở sau vào đúng sổ đang dùng. Ở sổ mẫu
+  không có sao lưu / khôi phục, thay bằng "Tạo lại dữ liệu mẫu".
+- **Dữ liệu mẫu**: 5 buổi trong 7 ngày gần nhất; mỗi lần mở tự dời ngày cho buổi cuối là tối qua, giữ phần đã nhập thử.
+- **License key** theo cách của NhanThucChinhTri: chữ ký Ed25519 trên UUID của máy, phần mềm chỉ mang khoá công khai.
+- **Đóng gói** (`cong_cu/dong_goi.py`): bộ cài Inno Setup hoặc một file .exe; tự chạy thử trước khi báo xong. Workflow
+  `dong-goi` chạy lại toàn bộ trên Windows bằng khoá dùng một lần.

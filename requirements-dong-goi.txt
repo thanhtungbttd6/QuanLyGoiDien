@@ -1,0 +1,3 @@
+# Dùng cho dong-goi.bat, cap-license.bat, chay.bat. PyInstaller chỉ chạy lúc đóng gói, không nằm trong bản gửi khách.
+-r requirements.txt
+pyinstaller==6.22.3

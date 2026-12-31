@@ -1,7 +1,7 @@
 """Dữ liệu mẫu để chạy thử và chụp giao diện: tên giả, số điện thoại giả (đầu 0900…).
 
 35 chiến sĩ, không có cán bộ: 3 trung đội × 2 tiểu đội × 5 và 1 tiểu đội cối × 5. Sổ gọi có 5 buổi đã kết thúc trong
-10 ngày gần nhất, mỗi buổi 23 – 27 người. Mọi chiến sĩ đều đã gọi ở một trong hai buổi cuối (cách hôm nay 1 và 3 ngày).
+7 ngày gần nhất, mỗi buổi 23 – 27 người. Mọi chiến sĩ đều đã gọi ở một trong hai buổi cuối (tối qua và tối hôm kia).
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ QUE = ["Hà Nội", "Nam Định", "Thái Bình", "Nghệ An", "Thanh Hoá", "H�
 CAP_BAC_CS = ["binh_nhi", "binh_nhat", "binh_nhi", "binh_nhat"]      # 4 chiến sĩ sau tiểu đội trưởng
 NGUOI_THU_BA = ["chi", "nguoi_yeu", "anh", "ba"]                      # mẹ, bố ai cũng có; cứ ba người thêm một số
 
-BUOI = [(10, 24), (8, 26), (6, 23), (3, 27), (1, 25)]                 # (cách hôm nay mấy ngày, số người gọi)
+BUOI = [(7, 24), (5, 26), (4, 23), (2, 27), (1, 25)]                  # (cách hôm nay mấy ngày, số người gọi)
 SO_MAY = 4
 GIO_BAT_DAU, GIO_KET_THUC = "19:00", "20:00"
 # (buổi thứ mấy, người gọi thứ mấy của buổi) → ghi chú
@@ -44,10 +44,11 @@ def nap(kho: Kho, hom_nay: date | None = None, hat_giong: int = 41) -> bool:
     tieu_doi.append((kho.them_don_vi("Tiểu đội cối 60", "a.CO60", "tieu_doi", c), "kđt"))
 
     ten = ngau_nhien.sample(TEN, len(TEN))          # 35 tên gọi khác nhau cho dễ tìm
+    nam = hom_nay.year - (hom_nay.month < 3)        # đợt nhập ngũ tháng 2 gần nhất đã qua
     nguoi = []
     for don_vi, chi_huy in tieu_doi:
         for cap_bac, chuc_vu in [("trung_si", chi_huy)] + [(cb, "cs") for cb in CAP_BAC_CS]:
-            nguoi.append(_nguoi(ngau_nhien, len(nguoi), ten[len(nguoi)], don_vi, cap_bac, chuc_vu, hom_nay.year))
+            nguoi.append(_nguoi(ngau_nhien, len(nguoi), ten[len(nguoi)], don_vi, cap_bac, chuc_vu, nam))
     kho.nhap_quan_nhan_lo(nguoi)
     _nap_cuoc_goi(kho, ngau_nhien, hom_nay)
     return True

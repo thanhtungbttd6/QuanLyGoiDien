@@ -5,8 +5,7 @@
 ghi từng cuộc gọi với **đồng hồ đếm ngược / bấm giờ**, rồi **thống kê** ai chưa được gọi, ai gọi ít, gọi nhiều,
 gọi cho ai, tổng thời gian gọi theo ngày, tuần, tháng.
 
-> Phiên bản **0.7.0 – bước 7: xuất báo cáo Word, Excel**. Đủ 7 phân hệ. Còn lại: đăng nhập,
-> đóng gói .exe theo [kế hoạch](docs/03-ke-hoach.md).
+> Phiên bản **0.8.0 – bước 8: dữ liệu mẫu / thật, license key, đóng gói .exe**. Còn lại: đăng nhập, theo [kế hoạch](docs/03-ke-hoach.md).
 
 ![Màn chào](docs/anh/00-chao.png)
 
@@ -47,8 +46,9 @@ python -m venv .venv                          # 1. tạo môi trường ảo (m�
 python -m pip install -r requirements.txt     # 3. cài thư viện
 
 python -m quanlygoidien                       # chạy phần mềm
-python -m quanlygoidien --du-lieu-mau         # nạp 35 chiến sĩ tên giả, 5 buổi gọi để dùng thử (chỉ khi sổ còn trống)
-python -m quanlygoidien --du-lieu-mau-moi     # cất sổ đang dùng vào du-lieu/sao-luu rồi mở sổ mới với dữ liệu mẫu
+python -m quanlygoidien --du-lieu-mau         # mở sổ mẫu: 35 chiến sĩ tên giả, 5 buổi gọi trong 7 ngày gần nhất
+python -m quanlygoidien --du-lieu-mau-moi     # tạo lại sổ mẫu từ đầu
+python -m quanlygoidien --so-moi              # cất sổ thật đang dùng vào du-lieu/sao-luu rồi mở sổ thật trống
 python -m pytest -q                           # chạy kiểm thử
 python -m quanlygoidien.cong_cu.chup_giao_dien  # chụp ảnh mọi màn hình vào anh-giao-dien/
 ```
@@ -64,6 +64,24 @@ Chỉ hạ sĩ quan, binh sĩ được đưa vào danh sách gọi và mọi s�
 Âm thanh chỉ phát trên Windows; tắt / bật bằng nút loa ở góc dưới thanh bên.
 
 Dữ liệu lưu ở thư mục `du-lieu/` tại gốc dự án (không đưa lên git). Đặt biến `QLGD_THU_MUC_DU_LIEU` để dùng thư mục khác.
+
+## Dữ liệu thật và dữ liệu mẫu
+
+Nút cuối thanh bên chuyển qua lại giữa hai sổ tách riêng: **dữ liệu thật** của đơn vị (`so-goi-dien.db`) và **dữ liệu mẫu**
+để trưng bày (`so-mau.db`, tên và số đều giả). Sổ mẫu tự dời ngày mỗi lần mở nên buổi gọi gần nhất luôn là tối qua.
+
+## Gửi phần mềm cho khách (Windows)
+
+1. Bấm đúp **`dong-goi.bat`**. Lần đầu cần mạng để tải thư viện. File gửi khách nằm trong thư mục `dong-goi/`:
+   - máy có [Inno Setup](https://jrsoftware.org/isdl.php): bộ cài `CaiDat-SoGoiDien-<phiên bản>.exe`;
+   - máy không có: một file `SoGoiDien-<phiên bản>.exe` chạy thẳng, không cần cài.
+2. Khách mở phần mềm lần đầu, bấm **Sao chép** rồi gửi UUID của máy cho bạn.
+3. Bạn bấm đúp **`cap-license.bat`**, dán UUID, bấm **Tạo key**, gửi key (hoặc file `license.key`) cho khách.
+
+Mỗi key chỉ dùng cho một máy, kiểm tra không cần mạng. Khoá bí mật tự sinh ở lần chạy đầu, nằm trong
+`%LOCALAPPDATA%\SoGoiDien-CapLicense` cùng sổ các key đã cấp. **Hãy chép thư mục này ra USB cất riêng, không gửi cho ai,
+không đưa lên GitHub.** Mất khoá thì không cấp thêm được key cho các bản đã gửi; đóng gói ở máy khác thì chép thư mục này
+sang trước. Trên máy khách, dữ liệu và key nằm ở `%LOCALAPPDATA%\SoGoiDien`: cài đè bản mới vẫn giữ nguyên.
 
 ## Cấu trúc thư mục
 

@@ -43,7 +43,7 @@ def _hat_nhieu(canh: int = 96) -> QImage:
 class ManHinhChao(QWidget):
     bat_dau = Signal()
 
-    def __init__(self, ten_don_vi: str, quan_so: int, parent: QWidget | None = None):
+    def __init__(self, ten_don_vi: str, quan_so: int, la_mau: bool = False, parent: QWidget | None = None):
         super().__init__(parent)
         self._pha = 0.0
         self._nhieu = _hat_nhieu()
@@ -73,7 +73,8 @@ class ManHinhChao(QWidget):
         cot.addWidget(mo_ta)
         cot.addSpacing(26)
 
-        the_dv = QLabel(f"{ten_don_vi}   ·   {quan_so} chiến sĩ   ·   {dinh_dang_ngay(date.today())}")
+        the_dv = QLabel(f"{ten_don_vi}   ·   {quan_so} chiến sĩ   ·   {dinh_dang_ngay(date.today())}"
+                       + ("   ·   Dữ liệu mẫu" if la_mau else ""))
         the_dv.setFont(phong(14, QFont.Weight.DemiBold))
         the_dv.setStyleSheet(f"background: {M.XANH_NHAT}; color: {M.XANH_DAM}; border: 1px solid {M.XANH_VUA};"
                              " border-radius: 17px; padding: 7px 18px;")
