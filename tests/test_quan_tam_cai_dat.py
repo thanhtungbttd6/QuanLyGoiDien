@@ -172,7 +172,7 @@ def test_sao_luu_khoi_phuc(kho, tmp_path):
     assert sao_luu.xem_ban_sao(cu)["quan_nhan"] == so + 1          # sổ trước khi thay vẫn còn
     kho.luu_quan_nhan({"ho_ten": "Ghi tiếp", "don_vi_id": kho.dai_doi()["id"]})
     assert not list(tmp_path.glob("*.tam"))
-    (tmp_path / "sai.db").write_text("không phải sổ")
+    (tmp_path / "sai.db").write_text("không phải sổ", encoding="utf-8")
     sqlite3.connect(tmp_path / "rong.db").execute("CREATE TABLE a(b)").connection.close()
     for ten in ("sai.db", "rong.db"):
         with pytest.raises(ValueError):

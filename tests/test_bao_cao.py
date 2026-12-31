@@ -92,14 +92,14 @@ def _khong_cong_thuc(tep) -> bool:
 def test_file_dang_mo(kho_mau, tmp_path, monkeypatch):
     bc = noi_dung.lap(kho_mau, tk.ky_tuan(NAY), luc=LUC)
     cu = tmp_path / "a.docx"
-    cu.write_text("bản cũ")
+    cu.write_text("bản cũ", encoding="utf-8")
 
     def khoa(*_a):
         raise PermissionError
     monkeypatch.setattr("pathlib.Path.replace", khoa)
     with pytest.raises(ValueError, match="đang mở"):
         bao_cao.xuat(bc, TT, cu)
-    assert cu.read_text() == "bản cũ" and [p.name for p in tmp_path.glob("*.docx")] == ["a.docx"]
+    assert cu.read_text(encoding="utf-8") == "bản cũ" and [p.name for p in tmp_path.glob("*.docx")] == ["a.docx"]
 
 
 def test_hop_thoai(kho_mau, tmp_path, monkeypatch):
